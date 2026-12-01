@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model Gap Live Harness — Runtime Capability vs. Training Cutoff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to benchmark</a>
+
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <nav aria-label="Breadcrumb and references" class="breadcrumb-nav">
+        <a href="https://aifoc.us/please-mind-the-model-gap/" class="crumb-link">aifoc.us / please-mind-the-model-gap</a>
+        <span aria-hidden="true" class="crumb-sep">·</span>
+        <a href="https://aifoc.us/stats/" class="crumb-link">aifoc.us / stats</a>
+      </nav>
+      <div class="top-links">
+        <a href="https://webstatus.dev" class="ext-link" target="_blank" rel="noopener noreferrer">webstatus.dev</a>
+        <a href="https://chromestatus.com/feature/5175745573945344" class="ext-link" target="_blank" rel="noopener noreferrer">Connection-Allowlist Spec</a>
+        <a href="https://github.com/PaulKinlan/model-gap-live-harness" class="ext-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="page-shell">
+    <section class="hero">
+      <p class="eyebrow">Live Web Platform Telemetry · 25 Native Capability Probes</p>
+      <h1>Model Gap Live Harness</h1>
+      <p class="lede">
+        Measure how many Web Platform APIs shipped and active in <strong>this browser runtime</strong> fall outside a language model's training cutoff—and inspect the legacy workarounds emitted instead of native primitives.
+      </p>
+    </section>
+
+    <section aria-label="Overview" class="concept-grid">
+      <article class="concept-card">
+        <p class="card-step">1. The Problem</p>
+        <h2>Cutoff Lag Creates Polyfill Debt</h2>
+        <p>
+          Language models trained on older snapshots generate manual event listeners, floating-box scripts, and userland network wrappers even when the target browser natively enforces or executes modern primitives.
+        </p>
+      </article>
+      <article class="concept-card">
+        <p class="card-step">2. The Goal</p>
+        <h2>Benchmark This Exact Runtime</h2>
+        <p>
+          Probe 25 modern capabilities across HTML/CSS, Agent &amp; Security isolation, and Compute/AI inside your live session, then compare support against 4 discrete training cutoffs.
+        </p>
+      </article>
+      <article class="concept-card">
+        <p class="card-step">3. How It Works</p>
+        <h2>Sync DOM Checks + Live HTTP Probe</h2>
+        <p>
+          Executes non-mutating DOM, CSS, and global object checks alongside a same-origin iframe request to <code>/probe/allowlist</code> carrying <code>Connection-Allowlist: (); report-to=gap-probe</code>.
+        </p>
+      </article>
+    </section>
+
+    <section aria-label="Architecture pipeline" class="diagram-panel">
+      <div class="diagram-header">
+        <span class="diagram-kicker">Runtime Pipeline</span>
+        <span id="runtime-ua-chip" class="ua-chip">Inspecting runtime...</span>
+      </div>
+      <svg class="arch-svg" viewBox="0 0 920 156" role="img" aria-labelledby="arch-title arch-desc">
+        <title id="arch-title">Model Gap Live Harness Runtime Architecture</title>
+        <desc id="arch-desc">Four-stage pipeline: Live browser feature probes and /probe/allowlist iframe test feed a 25-API capability vector, which is evaluated against the selected model cutoff date to flag Model Gaps and show stale versus native code diffs.</desc>
+        <defs>
+          <marker id="arrow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#57534e" />
+          </marker>
+        </defs>
+
+        <rect x="12" y="20" width="204" height="112" rx="8" fill="#faf8f4" stroke="#cfc8b8" stroke-width="1.5" />
+        <text x="26" y="45" font-family="JetBrains Mono, monospace" font-size="11" fill="#1d4ed8" font-weight="600">01 · RUNTIME PROBES</text>
+        <text x="26" y="69" font-family="Inter, sans-serif" font-size="13" fill="#161614" font-weight="600">Live Browser Checks</text>
+        <text x="26" y="90" font-family="Inter, sans-serif" font-size="11.5" fill="#57534e">CSS.supports · prototypes</text>
+        <text x="26" y="108" font-family="Inter, sans-serif" font-size="11.5" fill="#57534e">GET /probe/allowlist iframe</text>
+
+        <line x1="218" y1="76" x2="246" y2="76" stroke="#57534e" stroke-width="1.5" marker-end="url(#arrow-head)" />
+
+        <rect x="250" y="20" width="194" height="112" rx="8" fill="#faf8f4" stroke="#cfc8b8" stroke-width="1.5" />
+        <text x="264" y="45" font-family="JetBrains Mono, monospace" font-size="11" fill="#1d4ed8" font-weight="600">02 · CAPABILITY VECTOR</text>
+        <text x="264" y="69" font-family="Inter, sans-serif" font-size="13" fill="#161614" font-weight="600">25 Web Platform APIs</text>
+        <text x="264" y="90" font-family="Inter, sans-serif" font-size="11.5" fill="#57534e">HTML / CSS · Agent / Security</text>
+        <text x="264" y="108" font-family="Inter, sans-serif" font-size="11.5" fill="#57534e">WebGPU · WebNN · Built-in AI</text>
+
+        <line x1="446" y1="76" x2="474" y2="76" stroke="#57534e" stroke-width="1.5" marker-end="url(#arrow-head)" />
+
+        <rect x="478" y="20" width="200" height="112" rx="8" fill="#faf8f4" stroke="#cfc8b8" stroke-width="1.5" />
+        <text x="492" y="45" font-family="JetBrains Mono, monospace" font-size="11" fill="#1d4ed8" font-weight="600">03 · CUTOFF MATRIX</text>
+        <text x="492" y="69" font-family="Inter, sans-serif" font-size="13" fill="#161614" font-weight="600">Compare vs Cutoff</text>
+        <text x="492" y="90" font-family="Inter, sans-serif" font-size="11.5" fill="#57534e">2024-06 · 2025-03</text>
+        <text x="492" y="108" font-family="Inter, sans-serif" font-size="11.5" fill="#57534e">2025-11 · 2026-06</text>
+
+        <line x1="680" y1="76" x2="708" y2="76" stroke="#57534e" stroke-width="1.5" marker-end="url(#arrow-head)" />
+
+        <rect x="712" y="20" width="196" height="112" rx="8" fill="#18181b" stroke="#18181b" stroke-width="1.5" />
+        <text x="726" y="45" font-family="JetBrains Mono, monospace" font-size="11" fill="#93c5fd" font-weight="600">04 · OUTPUT DIFF</text>
+        <text x="726" y="69" font-family="Inter, sans-serif" font-size="13" fill="#f4f4f5" font-weight="600">Flagged Blind Spots</text>
+        <text x="726" y="90" font-family="Inter, sans-serif" font-size="11.5" fill="#d4d4d8">Stale Model Pattern vs.</text>
+        <text x="726" y="108" font-family="Inter, sans-serif" font-size="11.5" fill="#d4d4d8">Native Platform API + JSON</text>
+      </svg>
+    </section>
+
+    <section aria-label="Quick actions" class="try-bar">
+      <div class="try-bar-label">
+        <span class="try-title">3 Things To Try</span>
+        <span class="try-sub">Preset comparisons against this browser session</span>
+      </div>
+      <div class="try-actions">
+        <button type="button" id="try-2024-btn" class="action-btn action-primary">
+          1. Compare 2024-06 Cutoff vs. This Browser
+        </button>
+        <button type="button" id="try-2026-btn" class="action-btn">
+          2. Slide Ahead to 2026-06 Cutoff
+        </button>
+        <button type="button" id="try-inspect-btn" class="action-btn">
+          3. Inspect a Blind Spot Diff
+        </button>
+      </div>
+    </section>
+
+    <section aria-label="Summary metrics" class="kpi-grid">
+      <article class="kpi-card">
+        <p class="kpi-label">Natively Available Here</p>
+        <p id="kpi-available" class="kpi-value">—</p>
+        <p id="kpi-available-sub" class="kpi-sub">Out of 25 probed features</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">Model Blind Spots at Cutoff</p>
+        <p id="kpi-gaps" class="kpi-value kpi-danger">—</p>
+        <p id="kpi-gaps-sub" class="kpi-sub">Supported here, post-cutoff</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">Gap Percentage</p>
+        <p id="kpi-gap-pct" class="kpi-value">—</p>
+        <p id="kpi-gap-pct-sub" class="kpi-sub">Share of supported APIs missed</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">Connection-Allowlist Header Probe</p>
+        <p id="kpi-allowlist" class="kpi-value kpi-small">Probing...</p>
+        <p id="kpi-allowlist-sub" class="kpi-sub">Testing GET /probe/allowlist</p>
+      </article>
+    </section>
+
+    <section aria-label="Filters and controls" class="controls-panel">
+      <div class="control-row">
+        <div class="control-block">
+          <span class="control-label" id="cutoff-group-label">Model Training Cutoff</span>
+          <div id="cutoff-tabs" class="segmented-group" role="group" aria-labelledby="cutoff-group-label">
+            <button type="button" class="seg-btn" data-cutoff="2024-06" aria-pressed="true">2024-06</button>
+            <button type="button" class="seg-btn" data-cutoff="2025-03" aria-pressed="false">2025-03</button>
+            <button type="button" class="seg-btn" data-cutoff="2025-11" aria-pressed="false">2025-11</button>
+            <button type="button" class="seg-btn" data-cutoff="2026-06" aria-pressed="false">2026-06</button>
+          </div>
+          <p id="cutoff-summary" class="control-hint"></p>
+        </div>
+
+        <div class="control-block">
+          <span class="control-label" id="category-group-label">Category Filter</span>
+          <div id="category-tabs" class="segmented-group" role="group" aria-labelledby="category-group-label">
+            <button type="button" class="seg-btn" data-category="All" aria-pressed="true">All</button>
+            <button type="button" class="seg-btn" data-category="HTML / CSS" aria-pressed="false">HTML / CSS</button>
+            <button type="button" class="seg-btn" data-category="Agent & Security" aria-pressed="false">Agent &amp; Security</button>
+            <button type="button" class="seg-btn" data-category="Compute & AI" aria-pressed="false">Compute &amp; AI</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-row control-row-actions">
+        <div class="search-wrap">
+          <label for="feature-search" class="control-label">Filter Capabilities</label>
+          <input id="feature-search" type="search" placeholder="Search by API, header, selector, or ship date..." autocomplete="off">
+        </div>
+        <div class="toolbar-buttons">
+          <button type="button" id="reprobe-btn" class="action-btn">
+            Run Re-Probe + Allowlist Header Test
+          </button>
+          <button type="button" id="export-btn" class="action-btn">
+            Export JSON Report
+          </button>
+        </div>
+      </div>
+
+      <div id="category-breakdown" class="breakdown-strip" aria-label="Per-category breakdown"></div>
+    </section>
+
+    <section aria-label="Capability probe matrix" class="matrix-section">
+      <div class="section-head">
+        <div>
+          <h2>Runtime Probe Matrix</h2>
+          <p id="matrix-count-note" class="section-sub">Evaluating 25 capabilities...</p>
+        </div>
+        <div class="legend" aria-label="Status legend">
+          <span class="badge badge-gap">Model Gap (Blind Spot)</span>
+          <span class="badge badge-covered">Covered by Cutoff</span>
+          <span class="badge badge-missing">Browser Missing</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="probe-table">
+          <caption class="visually-hidden">25 modern Web Platform features probed in this browser and compared against the selected model training cutoff</caption>
+          <thead>
+            <tr>
+              <th scope="col">Capability &amp; Ship Date</th>
+              <th scope="col">Browser Probe</th>
+              <th scope="col">Selected Cutoff</th>
+              <th scope="col">Classification</th>
+              <th scope="col">Code Diff</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="inspector-section" aria-label="Code comparison and wire inspector" class="inspector-section">
+      <div class="inspector-head">
+        <div>
+          <p class="eyebrow-dark">Stale Model Pattern vs. Native Modern Primitive</p>
+          <h2 id="diff-feature-title">Select a row above to inspect patterns</h2>
+          <p id="diff-feature-consequence" class="inspector-desc"></p>
+        </div>
+        <div class="inspector-meta">
+          <span id="diff-status-badge" class="badge badge-gap">—</span>
+          <a id="diff-spec-link" href="https://webstatus.dev" target="_blank" rel="noopener noreferrer" class="spec-pill">Primary Spec</a>
+        </div>
+      </div>
+
+      <div class="code-compare-grid">
+        <div class="code-pane">
+          <div class="code-pane-header">
+            <span class="pane-tag pane-tag-stale">Stale Model Output</span>
+            <span id="stale-cutoff-label" class="pane-sub">Legacy fallback emitted before cutoff</span>
+          </div>
+          <pre id="stale-code-view" class="code-view"></pre>
+        </div>
+        <div class="code-pane">
+          <div class="code-pane-header">
+            <span class="pane-tag pane-tag-native">Native Web Platform API</span>
+            <span id="native-probe-label" class="pane-sub">Direct runtime primitive</span>
+          </div>
+          <pre id="native-code-view" class="code-view"></pre>
+        </div>
+      </div>
+
+      <div class="wire-accordions">
+        <details name="wire" open class="wire-panel">
+          <summary>HTTP Wire &amp; Live Connection-Allowlist Probe Telemetry</summary>
+          <pre id="wire-log-view" class="code-view wire-pre"></pre>
+        </details>
+        <details name="wire" class="wire-panel">
+          <summary>Active Capability Vector &amp; Gap Report JSON Snapshot</summary>
+          <pre id="json-preview-view" class="code-view wire-pre"></pre>
+        </details>
+      </div>
+    </section>
+
+    <div class="probe-frame-host" aria-hidden="true">
+      <iframe id="allowlist-probe-frame" title="Connection-Allowlist Live Header Probe" class="probe-frame"></iframe>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      Built for <a href="https://aifoc.us/please-mind-the-model-gap/">Please Mind the Model Gap</a> · Feature data cross-referenced with <a href="https://webstatus.dev">webstatus.dev</a> and <a href="https://chromestatus.com/feature/5175745573945344">ChromeStatus 5175745573945344</a>.
+    </p>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
