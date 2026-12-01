@@ -241,6 +241,13 @@
         <span class="blueprint-eyebrow">Developer Code &amp; Future of Web Development</span>
         <h2>What You Actually Write With This Pattern</h2>
         <p class="blueprint-intro">Replacing cutoff-locked polyfills with live runtime feature probes across 25 modern web primitives and active <code>Connection-Allowlist</code> header verification.</p>
+        <div class="blueprint-files" aria-label="Real implementation source files">
+          <span class="blueprint-files-label">Real source files:</span>
+          <a class="blueprint-file-link" href="https://github.com/PaulKinlan/model-gap-live-harness/blob/main/public/index.html" target="_blank" rel="noopener noreferrer">public/index.html</a>
+          <a class="blueprint-file-link" href="https://github.com/PaulKinlan/model-gap-live-harness/blob/main/public/lib/feature-catalog.js" target="_blank" rel="noopener noreferrer">public/lib/feature-catalog.js</a>
+          <a class="blueprint-file-link" href="https://github.com/PaulKinlan/model-gap-live-harness/blob/main/public/app.js" target="_blank" rel="noopener noreferrer">public/app.js</a>
+          <a class="blueprint-file-link" href="https://github.com/PaulKinlan/model-gap-live-harness/blob/main/src/worker.ts" target="_blank" rel="noopener noreferrer">src/worker.ts</a>
+        </div>
       </div>
       <div class="blueprint-compare">
         <div class="blueprint-col">
@@ -270,6 +277,48 @@ const gapReport = computeModelGapReport({
 // Highlights native browser features omitted at earlier training cutoffs</code></pre>
         </div>
       </div>
+      <details class="blueprint-details blueprint-setup" open>
+        <summary>Complete Page Setup: Real Definition, HTML Markup &amp; Wiring</summary>
+        <p class="blueprint-setup-note">Cutoff selector, matrix table mount, and hidden probe iframe in <code>public/index.html</code>, complete <code>CUTOFF_DATES</code> and <code>FEATURE_CATALOG</code> entry schema in <code>public/lib/feature-catalog.js</code>, async capability detectors in <code>public/app.js</code>, and the <code>/probe/allowlist</code> handler in <code>src/worker.ts</code>.</p>
+        <pre class="code-view blueprint-code" tabindex="0"><code>&lt;!-- 1. Page HTML Setup (public/index.html) --&gt;
+&lt;div id="cutoff-tabs" class="segmented-group" role="group"&gt;
+  &lt;button type="button" class="seg-btn" data-cutoff="2024-06" aria-pressed="true"&gt;2024-06&lt;/button&gt;
+  &lt;button type="button" class="seg-btn" data-cutoff="2026-06" aria-pressed="false"&gt;2026-06&lt;/button&gt;
+&lt;/div&gt;
+&lt;tbody id="matrix-tbody"&gt;&lt;/tbody&gt;
+&lt;iframe id="allowlist-probe-frame" title="Connection-Allowlist Live Header Probe" class="probe-frame"&gt;&lt;/iframe&gt;
+&lt;script type="module" src="/app.js"&gt;&lt;/script&gt;
+
+// 2. Concrete CUTOFF_DATES &amp; FEATURE_CATALOG Entry Schema (public/lib/feature-catalog.js)
+export const CUTOFF_DATES = ['2024-06', '2025-03', '2025-11', '2026-06'];
+export const FEATURE_CATALOG = [
+  {
+    id: 'invoker-commands',
+    name: 'Invoker Commands (commandfor / command)',
+    category: 'HTML / CSS',
+    baselineOrShipDate: 'Chrome 135 (Apr 2025) · Baseline 2025-12',
+    probeSummary: "'commandForElement' in HTMLButtonElement.prototype",
+    mdnUrl: 'https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API',
+    cutoffSupport: { '2024-06': false, '2025-03': false, '2025-11': true, '2026-06': true },
+    gapConsequence: 'Models trained before mid-2025 emit manual querySelector click listeners and aria-expanded bookkeeping instead of declarative HTML attributes.',
+    staleModelPattern: "btn.addEventListener('click', () =&gt; { dialog.showModal(); });",
+    nativePattern: '&lt;button commandfor="confirm-dialog" command="show-modal"&gt;Open Confirmation&lt;/button&gt;'
+  }
+]; // 25 primitives scored via runSyncFeatureProbes() + computeModelGapReport()
+
+// 3. Live Async Detectors &amp; /probe/allowlist Edge Handler (public/app.js + src/worker.ts)
+const caps = await PublicKeyCredential.getClientCapabilities();
+const sumAvail = await window.Summarizer.availability({ type: 'key-points', format: 'plain-text', length: 'medium' });
+const lmAvail = await window.LanguageModel.availability();
+document.getElementById('allowlist-probe-frame').src = `/probe/allowlist?run=${runId}&amp;t=${Date.now()}`;
+window.addEventListener('message', (event) =&gt; {
+  if (event.origin === window.location.origin &amp;&amp; event.data?.type === 'ALLOWLIST_PROBE_RESULT') renderAll();
+});
+// src/worker.ts serves GET /probe/allowlist with:
+//   'Connection-Allowlist': '(); report-to=gap-probe'
+//   'Reporting-Endpoints': `gap-probe="${url.origin}/api/probe-noop"`
+//   'Content-Security-Policy': buildProbeCsp(nonce) // iframe runs fetch('/api/probe-noop') + ReportingObserver</code></pre>
+      </details>
       <details class="blueprint-details" open>
         <summary>Core Plumbing Required Today (Browser + Edge / Protocol Contract)</summary>
         <pre class="code-view blueprint-code" tabindex="0"><code>// src/worker.ts: GET /probe/allowlist issues strict Connection-Allowlist header
