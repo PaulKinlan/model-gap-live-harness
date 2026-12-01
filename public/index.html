@@ -36,6 +36,23 @@
       </p>
     </section>
 
+    <section class="why-callout" aria-label="Why this lab exists and what it is useful for">
+      <div class="why-callout-grid">
+        <div class="why-callout-item">
+          <span class="why-label">Why this exists</span>
+          <p>Code generated from older training cutoffs often emits bloated JavaScript polyfills where modern browsers already ship native HTML/CSS/HTTP features (<code>commandfor</code>, CSS anchor positioning, <code>Connection-Allowlist</code>).</p>
+        </div>
+        <div class="why-callout-item">
+          <span class="why-label">What it is good for</span>
+          <p>Probing 25 native web platform APIs live inside your browser and comparing them side by side against simulated model cutoffs (<code>2024-06</code> through <code>2026-06</code>) with stale-vs-native diffs.</p>
+        </div>
+        <div class="why-callout-item">
+          <span class="why-label">What to try first</span>
+          <p>Flip between the <code>2024-06</code> and <code>2026-06</code> Model Training Cutoff buttons, click a <strong>Model Gap (Blind Spot)</strong> row to inspect the native replacement, and check the live <strong>Connection-Allowlist Header Probe</strong> card and <strong>HTTP Wire &amp; Live Connection-Allowlist Probe Telemetry</strong> panel.</p>
+        </div>
+      </div>
+    </section>
+
     <section aria-label="Overview" class="concept-grid">
       <article class="concept-card">
         <p class="card-step">1. The Problem</p>
