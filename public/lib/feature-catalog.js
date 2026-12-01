@@ -232,7 +232,7 @@ requestAnimationFrame(() => {
     staleModelPattern: `new ResizeObserver(([entry]) => {
   entry.target.classList.toggle('compact', entry.contentRect.width < 420);
 }).observe(card);`,
-    nativePattern: `.card-host { container: inline-size / card; }
+    nativePattern: `.card-host { container: card / inline-size; }
 @container card (inline-size >= 420px) {
   .card-body { display: grid; grid-template-columns: 1fr 2fr; }
 }`
@@ -395,7 +395,7 @@ if (result) handlePost(result.pathname.groups);`
       '2025-11': true,
       '2026-06': true
     },
-    gapConsequence: 'Cutoffs unaware of Document PiP fall back to window.open() popups or canvas-streamed <video> PiP hacks.',
+    gapConsequence: 'Cutoffs predating Document PiP fall back to window.open() popups or canvas-streamed <video> PiP hacks.',
     staleModelPattern: `const popup = window.open('/mini-hud', 'hud', 'width=360,height=240');
 // Must serialize state across separate browsing contexts via postMessage`,
     nativePattern: `const pipWindow = await documentPictureInPicture.requestWindow({

@@ -3,6 +3,7 @@ import {
   computeModelGapReport,
   runSyncFeatureProbes
 } from '/lib/feature-catalog.js';
+import { highlightElement } from '/lib/syntax-highlight.js';
 
 const state = {
   cutoffDate: '2024-06',
@@ -71,8 +72,13 @@ function statusBadgeClass(statusKey) {
   return 'badge badge-missing';
 }
 
+function isBaselineFeature(item) {
+  return typeof item.baselineOrShipDate === 'string' && item.baselineOrShipDate.includes('Baseline');
+}
+
 function renderKpis(report) {
   const availEl = document.getElementById('kpi-available');
+  const availSubEl = document.getElementById('kpi-available-sub');
   const gapsEl = document.getElementById('kpi-gaps');
   const gapsSubEl = document.getElementById('kpi-gaps-sub');
   const pctEl = document.getElementById('kpi-gap-pct');
@@ -80,10 +86,24 @@ function renderKpis(report) {
   const allowEl = document.getElementById('kpi-allowlist');
   const allowSubEl = document.getElementById('kpi-allowlist-sub');
 
+  const allReport = computeModelGapReport({
+    browserResults: buildCurrentBrowserResults(),
+    cutoffDate: state.cutoffDate
+  });
+  const baselineAvailable = allReport.items.filter(
+    (item) => item.available && isBaselineFeature(item)
+  ).length;
+  const nonBaselineAvailable = report.availableCount - baselineAvailable;
+  const baselineGaps = allReport.items.filter(
+    (item) => item.statusKey === 'gap' && isBaselineFeature(item)
+  ).length;
+  const nonBaselineGaps = report.gapCount - baselineGaps;
+
   availEl.textContent = `${report.availableCount} / ${report.totalCatalogCount}`;
+  availSubEl.textContent = `${baselineAvailable} Baseline · ${nonBaselineAvailable} non-Baseline active`;
   gapsEl.textContent = String(report.gapCount);
   gapsEl.className = report.gapCount > 0 ? 'kpi-value kpi-danger' : 'kpi-value kpi-ok';
-  gapsSubEl.textContent = `${report.coveredCount} covered · ${report.missingCount} missing in this browser`;
+  gapsSubEl.textContent = `${baselineGaps} Baseline · ${nonBaselineGaps} non-Baseline · ${report.coveredCount} covered`;
 
   pctEl.textContent = `${report.gapPct}%`;
   pctSubEl.textContent = `${report.gapCount} of ${report.availableCount} available APIs missed at ${report.cutoffDate}`;
@@ -252,20 +272,24 @@ function renderInspector(report) {
 
   document.getElementById('stale-cutoff-label').textContent =
     selected.knownAtCutoff
-      ? `Legacy pattern avoided by ${report.cutoffDate} models`
+      ? `Legacy workaround superseded at ${report.cutoffDate} cutoff`
       : `Workaround emitted at ${report.cutoffDate} cutoff`;
   document.getElementById('native-probe-label').textContent = selected.probeSummary;
 
-  document.getElementById('stale-code-view').textContent = selected.staleModelPattern;
-  document.getElementById('native-code-view').textContent = selected.nativePattern;
+  highlightElement(document.getElementById('stale-code-view'), selected.staleModelPattern, 'auto');
+  highlightElement(document.getElementById('native-code-view'), selected.nativePattern, 'auto');
 
   const wireText = state.wireLog.length > 0
     ? state.wireLog.join('\n\n')
     : 'Awaiting live HTTP wire telemetry...';
-  document.getElementById('wire-log-view').textContent = wireText;
+  highlightElement(document.getElementById('wire-log-view'), wireText, 'wire');
 
   const exportPayload = buildExportPayload(allReport);
-  document.getElementById('json-preview-view').textContent = JSON.stringify(exportPayload, null, 2);
+  highlightElement(
+    document.getElementById('json-preview-view'),
+    JSON.stringify(exportPayload, null, 2),
+    'json'
+  );
 }
 
 function buildExportPayload(report) {
@@ -570,7 +594,14 @@ function wireEvents() {
   });
 }
 
+function highlightStaticCodeBlocks() {
+  document.querySelectorAll('.blueprint-code code').forEach((codeEl) => {
+    highlightElement(codeEl);
+  });
+}
+
 function init() {
+  highlightStaticCodeBlocks();
   wireEvents();
   renderAll();
   fetchServerCatalogMeta();

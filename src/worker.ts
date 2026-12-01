@@ -1,13 +1,13 @@
 import { summarizeCatalogForApi } from '../public/lib/feature-catalog.js';
 
 const FRAME_ANCESTORS =
-  "frame-ancestors 'self' https://aifoc.us https://*.aifoc.us http://localhost:* http://127.0.0.1:*;";
+  "frame-ancestors 'self' https://aifoc.us https://*.aifoc.us http://localhost:* http://127.0.0.1:*";
 
 export function buildDocumentCsp(): string {
   return [
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "style-src 'self' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data:",
     "connect-src 'self'",
@@ -290,8 +290,18 @@ export async function handleWorkerRequest(request: Request, env?: Partial<Env>):
   if (env?.ASSETS) {
     const assetResponse = await env.ASSETS.fetch(request);
     const headers = new Headers(assetResponse.headers);
+    headers.delete('X-Frame-Options');
     headers.set('X-Content-Type-Options', 'nosniff');
     headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    if (
+      pathname === '/' ||
+      pathname === '/index.html' ||
+      pathname === '/styles.css' ||
+      pathname === '/app.js' ||
+      pathname.startsWith('/lib/')
+    ) {
+      headers.set('Cache-Control', 'no-cache');
+    }
     if (pathname === '/' || pathname === '/index.html') {
       headers.set('Content-Security-Policy', buildDocumentCsp());
     }

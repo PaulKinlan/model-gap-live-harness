@@ -175,8 +175,24 @@ test('Worker routes serve /api/catalog, /api/probe-noop, /probe/allowlist, and d
   assert.match(probeBody, /ALLOWLIST_PROBE_RESULT/);
 
   const mockAssets = {
-    fetch: async () => new Response('<!doctype html><html></html>', { status: 200, headers: { 'content-type': 'text/html' } })
+    fetch: async () =>
+      new Response('<!doctype html><html></html>', {
+        status: 200,
+        headers: {
+          'content-type': 'text/html',
+          'x-frame-options': 'DENY'
+        }
+      })
   };
+  for (const assetPath of ['/', '/index.html', '/styles.css', '/app.js', '/lib/syntax-highlight.js']) {
+    const assetRes = await handleWorkerRequest(new Request(`https://example.workers.dev${assetPath}`), {
+      ASSETS: /** @type {any} */ (mockAssets)
+    });
+    assert.equal(assetRes.status, 200);
+    assert.equal(assetRes.headers.get('cache-control'), 'no-cache', `${assetPath} must set Cache-Control: no-cache`);
+    assert.equal(assetRes.headers.get('x-frame-options'), null, `${assetPath} must not send X-Frame-Options`);
+  }
+
   const rootRes = await handleWorkerRequest(new Request('https://example.workers.dev/'), {
     ASSETS: /** @type {any} */ (mockAssets)
   });
@@ -184,5 +200,9 @@ test('Worker routes serve /api/catalog, /api/probe-noop, /probe/allowlist, and d
   const rootCsp = rootRes.headers.get('content-security-policy') || '';
   assert.match(rootCsp, /script-src 'self'/);
   assert.match(rootCsp, /frame-src 'self'/);
-  assert.match(rootCsp, /frame-ancestors 'self' https:\/\/aifoc\.us/);
+  assert.match(
+    rootCsp,
+    /frame-ancestors 'self' https:\/\/aifoc\.us https:\/\/\*\.aifoc\.us http:\/\/localhost:\* http:\/\/127\.0\.0\.1:\*/
+  );
+  assert.equal(rootCsp.includes("'unsafe-inline'"), false);
 });

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <a href="#main-content" class="skip-link visually-hidden">Skip to benchmark</a>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to live probe</a>
 
   <header class="top-bar">
     <div class="top-bar-inner">
@@ -32,168 +32,34 @@
       <p class="eyebrow">Live Web Platform Telemetry · 25 Native Capability Probes</p>
       <h1>Model Gap Live Harness</h1>
       <p class="lede">
-        Measure how many Web Platform APIs shipped and active in <strong>this browser runtime</strong> fall outside a language model's training cutoff—and inspect the legacy workarounds emitted instead of native primitives.
+        Measure how many Web Platform APIs active in <strong>this browser runtime</strong> fall after a language model's training cutoff—and compare the legacy JavaScript workarounds emitted from stale weights against the native primitives already supported here.
       </p>
     </section>
 
-    <section class="why-callout" aria-label="Why this lab exists and what it is useful for">
+    <section class="why-callout" aria-label="Problem statement and falsifiable hypothesis">
       <div class="why-callout-grid">
         <div class="why-callout-item">
-          <span class="why-label">Why this exists</span>
-          <p>Code generated from older training cutoffs often emits bloated JavaScript polyfills where modern browsers already ship native HTML/CSS/HTTP features (<code>commandfor</code>, CSS anchor positioning, <code>Connection-Allowlist</code>).</p>
+          <span class="why-label">Hypothesis</span>
+          <p>Evaluating generated UI patterns against live runtime checks exposes how far static training cutoffs (<code>2024-06</code>–<code>2026-06</code>) lag shipped native APIs such as <code>commandfor</code>, CSS anchor positioning, and <code>Connection-Allowlist</code>.</p>
         </div>
         <div class="why-callout-item">
-          <span class="why-label">What it is good for</span>
-          <p>Probing 25 native web platform APIs live inside your browser and comparing them side by side against simulated model cutoffs (<code>2024-06</code> through <code>2026-06</code>) with stale-vs-native diffs.</p>
+          <span class="why-label">Confirm Signal</span>
+          <p>The 25-API browser probe flags multiple native features active in this session that older training cutoffs omit in favor of verbose JavaScript workarounds.</p>
         </div>
         <div class="why-callout-item">
-          <span class="why-label">What to try first</span>
-          <p>Flip between the <code>2024-06</code> and <code>2026-06</code> Model Training Cutoff buttons, click a <strong>Model Gap (Blind Spot)</strong> row to inspect the native replacement, and check the live <strong>Connection-Allowlist Header Probe</strong> card and <strong>HTTP Wire &amp; Live Connection-Allowlist Probe Telemetry</strong> panel.</p>
+          <span class="why-label">Falsify Signal</span>
+          <p>Newly shipped primitives lack cross-engine Baseline coverage (Firefox/Safari), forcing polyfills regardless of training cutoff. Watch the Baseline vs. non-Baseline breakdown in the KPIs below.</p>
         </div>
       </div>
     </section>
+
     <nav class="lab-jump-bar" aria-label="Quick section navigation">
-      <a class="jump-pill jump-pill-code" href="#developer-code">&lt;/&gt; Code &amp; Page Setup</a>
-      <a class="jump-pill jump-pill-demo" href="#live-demo">&#9654; Skip to Live Interactive Demo</a>
+      <a class="jump-pill jump-pill-demo" href="#live-demo">&#9654; Live Probe &amp; Matrix</a>
+      <a class="jump-pill jump-pill-neutral" href="#inspector-section">&#8644; Stale vs. Native Diff</a>
+      <a class="jump-pill jump-pill-code" href="#developer-code">&lt;/&gt; How This Is Set Up</a>
     </nav>
-    <section id="developer-code" class="dev-blueprint" aria-label="Developer code and future of web development blueprint">
-      <div class="blueprint-header">
-        <span class="blueprint-eyebrow">Developer Code &amp; Future of Web Development</span>
-        <h2>What You Actually Write With This Pattern</h2>
-        <p class="blueprint-intro">Replacing cutoff-locked polyfills with live runtime feature probes across 25 modern web primitives and active <code>Connection-Allowlist</code> header verification.</p>
-        <div class="blueprint-files" aria-label="Real implementation source files">
-          <span class="blueprint-files-label">Real source files:</span>
-          <a class="blueprint-file-link" href="https://github.com/PaulKinlan/model-gap-live-harness/blob/main/public/index.html" target="_blank" rel="noopener noreferrer">public/index.html</a>
-          <a class="blueprint-file-link" href="https://github.com/PaulKinlan/model-gap-live-harness/blob/main/public/lib/feature-catalog.js" target="_blank" rel="noopener noreferrer">public/lib/feature-catalog.js</a>
-          <a class="blueprint-file-link" href="https://github.com/PaulKinlan/model-gap-live-harness/blob/main/public/app.js" target="_blank" rel="noopener noreferrer">public/app.js</a>
-          <a class="blueprint-file-link" href="https://github.com/PaulKinlan/model-gap-live-harness/blob/main/src/worker.ts" target="_blank" rel="noopener noreferrer">src/worker.ts</a>
-        </div>
-      </div>
-      <div class="blueprint-compare">
-        <div class="blueprint-col">
-          <span class="blueprint-col-label blueprint-label-today">Today's pattern (the friction)</span>
-          <pre class="code-view blueprint-code" tabindex="0"><code>// Code emitted for a stale cutoff (e.g. 2024-06)
-// Ships third-party positioning dependencies instead of native CSS/HTML
-import { computePosition } from "@floating-ui/dom";
 
-window.addEventListener("scroll", () =&gt; {
-  computePosition(anchorBtn, popoverEl, { placement: "bottom-start" })
-    .then(({ x, y }) =&gt; {
-      popoverEl.dataset.coords = `${x},${y}`;
-    });
-});
-// Never probes whether CSS Anchor Positioning or Invoker Commands exist</code></pre>
-        </div>
-        <div class="blueprint-col">
-          <span class="blueprint-col-label blueprint-label-future">With this pattern (what you author)</span>
-          <pre class="code-view blueprint-code" tabindex="0"><code>// Live probe + cutoff gap scoring (public/lib/feature-catalog.js)
-const syncResults = runSyncFeatureProbes(state.allowlistProbe);
-await runAsyncCapabilityRefinements(); // WebAuthn PRF, Summarizer, LanguageModel
-
-const gapReport = computeModelGapReport({
-  browserResults: { ...syncResults, ...asyncResults },
-  cutoffDate: "2024-06", // scores against 2024-06 .. 2026-06
-});
-// Highlights native browser features omitted at earlier training cutoffs</code></pre>
-        </div>
-      </div>
-      <details class="blueprint-details blueprint-setup" open>
-        <summary>Complete Page Setup: Real Definition, HTML Markup &amp; Wiring</summary>
-        <p class="blueprint-setup-note">Cutoff selector, matrix table mount, and hidden probe iframe in <code>public/index.html</code>, complete <code>CUTOFF_DATES</code> and <code>FEATURE_CATALOG</code> entry schema in <code>public/lib/feature-catalog.js</code>, async capability detectors in <code>public/app.js</code>, and the <code>/probe/allowlist</code> handler in <code>src/worker.ts</code>.</p>
-        <pre class="code-view blueprint-code" tabindex="0"><code>&lt;!-- 1. Page HTML Setup (public/index.html) --&gt;
-&lt;div id="cutoff-tabs" class="segmented-group" role="group"&gt;
-  &lt;button type="button" class="seg-btn" data-cutoff="2024-06" aria-pressed="true"&gt;2024-06&lt;/button&gt;
-  &lt;button type="button" class="seg-btn" data-cutoff="2026-06" aria-pressed="false"&gt;2026-06&lt;/button&gt;
-&lt;/div&gt;
-&lt;tbody id="matrix-tbody"&gt;&lt;/tbody&gt;
-&lt;iframe id="allowlist-probe-frame" title="Connection-Allowlist Live Header Probe" class="probe-frame"&gt;&lt;/iframe&gt;
-&lt;script type="module" src="/app.js"&gt;&lt;/script&gt;
-
-// 2. Concrete CUTOFF_DATES &amp; FEATURE_CATALOG Entry Schema (public/lib/feature-catalog.js)
-export const CUTOFF_DATES = ['2024-06', '2025-03', '2025-11', '2026-06'];
-export const FEATURE_CATALOG = [
-  {
-    id: 'invoker-commands',
-    name: 'Invoker Commands (commandfor / command)',
-    category: 'HTML / CSS',
-    baselineOrShipDate: 'Chrome 135 (Apr 2025) · Baseline 2025-12',
-    probeSummary: "'commandForElement' in HTMLButtonElement.prototype",
-    mdnUrl: 'https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API',
-    cutoffSupport: { '2024-06': false, '2025-03': false, '2025-11': true, '2026-06': true },
-    gapConsequence: 'Models trained before mid-2025 emit manual querySelector click listeners and aria-expanded bookkeeping instead of declarative HTML attributes.',
-    staleModelPattern: "btn.addEventListener('click', () =&gt; { dialog.showModal(); });",
-    nativePattern: '&lt;button commandfor="confirm-dialog" command="show-modal"&gt;Open Confirmation&lt;/button&gt;'
-  }
-]; // 25 primitives scored via runSyncFeatureProbes() + computeModelGapReport()
-
-// 3. Live Async Detectors &amp; /probe/allowlist Edge Handler (public/app.js + src/worker.ts)
-const caps = await PublicKeyCredential.getClientCapabilities();
-const sumAvail = await window.Summarizer.availability({ type: 'key-points', format: 'plain-text', length: 'medium' });
-const lmAvail = await window.LanguageModel.availability();
-document.getElementById('allowlist-probe-frame').src = `/probe/allowlist?run=${runId}&amp;t=${Date.now()}`;
-window.addEventListener('message', (event) =&gt; {
-  if (event.origin === window.location.origin &amp;&amp; event.data?.type === 'ALLOWLIST_PROBE_RESULT') renderAll();
-});
-// src/worker.ts serves GET /probe/allowlist with:
-//   'Connection-Allowlist': '(); report-to=gap-probe'
-//   'Reporting-Endpoints': `gap-probe="${url.origin}/api/probe-noop"`
-//   'Content-Security-Policy': buildProbeCsp(nonce) // iframe runs fetch('/api/probe-noop') + ReportingObserver</code></pre>
-      </details>
-      <details class="blueprint-details">
-        <summary>Core Plumbing Required Today (Browser + Edge / Protocol Contract)</summary>
-        <pre class="code-view blueprint-code" tabindex="0"><code>// src/worker.ts: GET /probe/allowlist issues strict Connection-Allowlist header
-return new Response(renderAllowlistProbeHtml(nonce), {
-  headers: {
-    "Connection-Allowlist": "(); report-to=gap-probe",
-    "Reporting-Endpoints": `gap-probe="${url.origin}/api/probe-noop"`,
-    "Content-Security-Policy": buildProbeCsp(nonce),
-  },
-});
-// #allowlist-probe-frame calls fetch("/api/probe-noop"), reads
-// ReportingObserver({ types: ["connection-allowlist"], buffered: true }),
-// and posts { type: "ALLOWLIST_PROBE_RESULT", enforced, reports } to parent.
-// runSyncFeatureProbes() evaluates 25 primitives via CSS.supports &amp; prototype checks.</code></pre>
-      </details>
-      <div class="blueprint-shifts">
-        <div class="blueprint-shift-card">
-          <span class="blueprint-shift-label">What disappears</span>
-          <p>Shipping redundant polyfills or scroll-handler positioning scripts emitted by static model weights when the target browser already provides the native API.</p>
-        </div>
-        <div class="blueprint-shift-card">
-          <span class="blueprint-shift-label">What becomes explicit</span>
-          <p>Synchronous runtime probes (<code>runSyncFeatureProbes()</code>), async availability APIs (<code>Summarizer.availability()</code>, <code>PublicKeyCredential.getClientCapabilities()</code>), and live <code>Connection-Allowlist</code> header enforcement checks.</p>
-        </div>
-        <div class="blueprint-shift-card">
-          <span class="blueprint-shift-label">Platform gaps remaining</span>
-          <p>Experimental capabilities such as <code>Connection-Allowlist</code> and built-in <code>LanguageModel</code> remain uneven across browser engines, requiring live verification harnesses rather than cutoff assumptions.</p>
-        </div>
-      </div>
-    </section>
     <div id="live-demo" class="live-demo-anchor" tabindex="-1"></div>
-
-    <section aria-label="Overview" class="concept-grid">
-      <article class="concept-card">
-        <p class="card-step">1. The Problem</p>
-        <h2>Cutoff Lag Creates Polyfill Debt</h2>
-        <p>
-          Language models trained on older snapshots generate manual event listeners, floating-box scripts, and userland network wrappers even when the target browser natively enforces or executes modern primitives.
-        </p>
-      </article>
-      <article class="concept-card">
-        <p class="card-step">2. The Goal</p>
-        <h2>Benchmark This Exact Runtime</h2>
-        <p>
-          Probe 25 modern capabilities across HTML/CSS, Agent &amp; Security isolation, and Compute/AI inside your live session, then compare support against 4 discrete training cutoffs.
-        </p>
-      </article>
-      <article class="concept-card">
-        <p class="card-step">3. How It Works</p>
-        <h2>Sync DOM Checks + Live HTTP Probe</h2>
-        <p>
-          Executes non-mutating DOM, CSS, and global object checks alongside a same-origin iframe request to <code>/probe/allowlist</code> carrying <code>Connection-Allowlist: (); report-to=gap-probe</code>.
-        </p>
-      </article>
-    </section>
 
     <section aria-label="Architecture pipeline" class="diagram-panel">
       <div class="diagram-header">
@@ -259,7 +125,7 @@ return new Response(renderAllowlistProbeHtml(nonce), {
       </div>
     </section>
 
-    <section aria-label="Summary metrics" class="kpi-grid">
+    <section aria-label="Summary metrics" class="kpi-grid" aria-live="polite">
       <article class="kpi-card">
         <p class="kpi-label">Natively Available Here</p>
         <p id="kpi-available" class="kpi-value">—</p>
@@ -363,7 +229,7 @@ return new Response(renderAllowlistProbeHtml(nonce), {
         </div>
         <div class="inspector-meta">
           <span id="diff-status-badge" class="badge badge-gap">—</span>
-          <a id="diff-spec-link" href="https://webstatus.dev" target="_blank" rel="noopener noreferrer" class="spec-pill">Primary Spec</a>
+          <a id="diff-spec-link" href="https://webstatus.dev" target="_blank" rel="noopener noreferrer" class="spec-pill">Spec / MDN Reference</a>
         </div>
       </div>
 
@@ -373,26 +239,136 @@ return new Response(renderAllowlistProbeHtml(nonce), {
             <span class="pane-tag pane-tag-stale">Stale Model Output</span>
             <span id="stale-cutoff-label" class="pane-sub">Legacy fallback emitted before cutoff</span>
           </div>
-          <pre id="stale-code-view" class="code-view"></pre>
+          <pre class="code-view" tabindex="0"><code id="stale-code-view"></code></pre>
         </div>
         <div class="code-pane">
           <div class="code-pane-header">
             <span class="pane-tag pane-tag-native">Native Web Platform API</span>
             <span id="native-probe-label" class="pane-sub">Direct runtime primitive</span>
           </div>
-          <pre id="native-code-view" class="code-view"></pre>
+          <pre class="code-view" tabindex="0"><code id="native-code-view"></code></pre>
         </div>
       </div>
 
       <div class="wire-accordions">
         <details name="wire" open class="wire-panel">
           <summary>HTTP Wire &amp; Live Connection-Allowlist Probe Telemetry</summary>
-          <pre id="wire-log-view" class="code-view wire-pre"></pre>
+          <pre class="code-view wire-pre" tabindex="0"><code id="wire-log-view" data-lang="wire"></code></pre>
         </details>
         <details name="wire" class="wire-panel">
           <summary>Active Capability Vector &amp; Gap Report JSON Snapshot</summary>
-          <pre id="json-preview-view" class="code-view wire-pre"></pre>
+          <pre class="code-view wire-pre" tabindex="0"><code id="json-preview-view" data-lang="json"></code></pre>
         </details>
+      </div>
+    </section>
+
+    <section id="developer-code" class="dev-blueprint" aria-label="How this harness is set up">
+      <div class="blueprint-header">
+        <span class="blueprint-eyebrow">How This Is Set Up</span>
+        <h2>Runtime Probing Instead of Cutoff Assumptions</h2>
+        <p class="blueprint-intro">Non-mutating synchronous DOM/CSS checks, asynchronous availability queries, and a same-origin iframe carrying <code>Connection-Allowlist: (); report-to=gap-probe</code> feed a single scored capability vector.</p>
+        <div class="blueprint-files" aria-label="Implementation source files">
+          <span class="blueprint-files-label">Source files:</span>
+          <a class="blueprint-file-link" href="https://github.com/PaulKinlan/model-gap-live-harness/blob/main/public/index.html" target="_blank" rel="noopener noreferrer">public/index.html</a>
+          <a class="blueprint-file-link" href="https://github.com/PaulKinlan/model-gap-live-harness/blob/main/public/lib/feature-catalog.js" target="_blank" rel="noopener noreferrer">public/lib/feature-catalog.js</a>
+          <a class="blueprint-file-link" href="https://github.com/PaulKinlan/model-gap-live-harness/blob/main/public/app.js" target="_blank" rel="noopener noreferrer">public/app.js</a>
+          <a class="blueprint-file-link" href="https://github.com/PaulKinlan/model-gap-live-harness/blob/main/src/worker.ts" target="_blank" rel="noopener noreferrer">src/worker.ts</a>
+        </div>
+      </div>
+      <div class="blueprint-compare">
+        <div class="blueprint-col">
+          <span class="blueprint-col-label blueprint-label-today">Stale cutoff output (the friction)</span>
+          <pre class="code-view blueprint-code" tabindex="0"><code data-lang="js">// Output generated from a 2024-06 training snapshot:
+// Adds scroll-listener positioning instead of CSS Anchor Positioning
+import { computePosition } from "@floating-ui/dom";
+
+window.addEventListener("scroll", () =&gt; {
+  computePosition(anchorBtn, popoverEl, { placement: "bottom-start" })
+    .then(({ x, y }) =&gt; {
+      popoverEl.dataset.coords = `${x},${y}`;
+    });
+});
+// Never checks whether native anchor-name or commandfor exist</code></pre>
+        </div>
+        <div class="blueprint-col">
+          <span class="blueprint-col-label blueprint-label-future">Live runtime harness (this app)</span>
+          <pre class="code-view blueprint-code" tabindex="0"><code data-lang="js">// Live probe + cutoff gap scoring (public/lib/feature-catalog.js)
+const syncResults = runSyncFeatureProbes(state.allowlistProbe);
+await runAsyncCapabilityRefinements(); // WebAuthn PRF, Summarizer, LanguageModel
+
+const gapReport = computeModelGapReport({
+  browserResults: { ...syncResults, ...asyncResults },
+  cutoffDate: "2024-06", // scores against 2024-06 .. 2026-06
+});
+// Flags native browser features omitted by earlier training snapshots</code></pre>
+        </div>
+      </div>
+      <details class="blueprint-details blueprint-setup" open>
+        <summary>Page Setup: Catalog Schema, Browser Detectors &amp; Edge Handler</summary>
+        <p class="blueprint-setup-note">Cutoff buttons and hidden probe iframe in <code>public/index.html</code>, catalog schema in <code>public/lib/feature-catalog.js</code>, async capability probes in <code>public/app.js</code>, and the <code>/probe/allowlist</code> handler in <code>src/worker.ts</code>.</p>
+        <pre class="code-view blueprint-code" tabindex="0"><code data-lang="js">&lt;!-- 1. Page HTML Setup (public/index.html) --&gt;
+&lt;div id="cutoff-tabs" class="segmented-group" role="group"&gt;
+  &lt;button type="button" class="seg-btn" data-cutoff="2024-06" aria-pressed="true"&gt;2024-06&lt;/button&gt;
+  &lt;button type="button" class="seg-btn" data-cutoff="2026-06" aria-pressed="false"&gt;2026-06&lt;/button&gt;
+&lt;/div&gt;
+&lt;tbody id="matrix-tbody"&gt;&lt;/tbody&gt;
+&lt;iframe id="allowlist-probe-frame" title="Connection-Allowlist Live Header Probe" class="probe-frame"&gt;&lt;/iframe&gt;
+&lt;script type="module" src="/app.js"&gt;&lt;/script&gt;
+
+// 2. Concrete CUTOFF_DATES &amp; FEATURE_CATALOG Entry Schema (public/lib/feature-catalog.js)
+export const CUTOFF_DATES = ['2024-06', '2025-03', '2025-11', '2026-06'];
+export const FEATURE_CATALOG = [
+  {
+    id: 'invoker-commands',
+    name: 'Invoker Commands (commandfor / command)',
+    category: 'HTML / CSS',
+    baselineOrShipDate: 'Chrome 135 (Apr 2025) · Baseline 2025-12',
+    probeSummary: "'commandForElement' in HTMLButtonElement.prototype",
+    mdnUrl: 'https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API',
+    cutoffSupport: { '2024-06': false, '2025-03': false, '2025-11': true, '2026-06': true },
+    gapConsequence: 'Models trained before mid-2025 emit manual querySelector click listeners and aria-expanded bookkeeping instead of declarative HTML attributes.',
+    staleModelPattern: "btn.addEventListener('click', () =&gt; { dialog.showModal(); });",
+    nativePattern: '&lt;button commandfor="confirm-dialog" command="show-modal"&gt;Open Confirmation&lt;/button&gt;'
+  }
+]; // 25 primitives scored via runSyncFeatureProbes() + computeModelGapReport()
+
+// 3. Live Async Detectors &amp; /probe/allowlist Edge Handler (public/app.js + src/worker.ts)
+const caps = await PublicKeyCredential.getClientCapabilities();
+const sumAvail = await window.Summarizer.availability({ type: 'key-points', format: 'plain-text', length: 'medium' });
+const lmAvail = await window.LanguageModel.availability();
+document.getElementById('allowlist-probe-frame').src = `/probe/allowlist?run=${runId}&amp;t=${Date.now()}`;
+window.addEventListener('message', (event) =&gt; {
+  if (event.origin === window.location.origin &amp;&amp; event.data?.type === 'ALLOWLIST_PROBE_RESULT') renderAll();
+});</code></pre>
+      </details>
+      <details class="blueprint-details">
+        <summary>Edge Protocol Contract: /probe/allowlist &amp; ReportingObserver</summary>
+        <pre class="code-view blueprint-code" tabindex="0"><code data-lang="js">// src/worker.ts: GET /probe/allowlist issues strict Connection-Allowlist header
+return new Response(renderAllowlistProbeHtml(nonce), {
+  headers: {
+    "Connection-Allowlist": "(); report-to=gap-probe",
+    "Reporting-Endpoints": `gap-probe="${url.origin}/api/probe-noop"`,
+    "Content-Security-Policy": buildProbeCsp(nonce),
+  },
+});
+// #allowlist-probe-frame calls fetch("/api/probe-noop"), reads
+// ReportingObserver({ types: ["connection-allowlist"], buffered: true }),
+// and posts { type: "ALLOWLIST_PROBE_RESULT", enforced, reports } to parent.
+// runSyncFeatureProbes() evaluates 25 primitives via CSS.supports &amp; prototype checks.</code></pre>
+      </details>
+      <div class="blueprint-shifts">
+        <div class="blueprint-shift-card">
+          <span class="blueprint-shift-label">What disappears</span>
+          <p>Shipping redundant polyfills or scroll-handler positioning scripts emitted from stale training weights when the target browser already provides the native API.</p>
+        </div>
+        <div class="blueprint-shift-card">
+          <span class="blueprint-shift-label">What becomes explicit</span>
+          <p>Synchronous runtime probes (<code>runSyncFeatureProbes()</code>), async availability APIs (<code>Summarizer.availability()</code>, <code>PublicKeyCredential.getClientCapabilities()</code>), and live <code>Connection-Allowlist</code> enforcement checks.</p>
+        </div>
+        <div class="blueprint-shift-card">
+          <span class="blueprint-shift-label">Platform gaps remaining</span>
+          <p>Non-Baseline APIs such as <code>Connection-Allowlist</code> and built-in <code>LanguageModel</code> remain uneven across browser engines, requiring runtime verification and progressive fallbacks.</p>
+        </div>
       </div>
     </section>
 
