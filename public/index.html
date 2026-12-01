@@ -236,6 +236,71 @@
       </div>
     </section>
 
+    <section class="dev-blueprint" aria-label="Developer code and future of web development blueprint">
+      <div class="blueprint-header">
+        <span class="blueprint-eyebrow">Developer Code &amp; Future of Web Development</span>
+        <h2>What You Actually Write With This Pattern</h2>
+        <p class="blueprint-intro">Replacing cutoff-locked polyfills with live runtime feature probes across 25 modern web primitives and active <code>Connection-Allowlist</code> header verification.</p>
+      </div>
+      <div class="blueprint-compare">
+        <div class="blueprint-col">
+          <span class="blueprint-col-label blueprint-label-today">Today's pattern (the friction)</span>
+          <pre class="code-view blueprint-code" tabindex="0"><code>// Code emitted for a stale cutoff (e.g. 2024-06)
+// Ships third-party positioning dependencies instead of native CSS/HTML
+import { computePosition } from "@floating-ui/dom";
+
+window.addEventListener("scroll", () =&gt; {
+  computePosition(anchorBtn, popoverEl, { placement: "bottom-start" })
+    .then(({ x, y }) =&gt; {
+      popoverEl.dataset.coords = `${x},${y}`;
+    });
+});
+// Never probes whether CSS Anchor Positioning or Invoker Commands exist</code></pre>
+        </div>
+        <div class="blueprint-col">
+          <span class="blueprint-col-label blueprint-label-future">With this pattern (what you author)</span>
+          <pre class="code-view blueprint-code" tabindex="0"><code>// Live probe + cutoff gap scoring (public/lib/feature-catalog.js)
+const syncResults = runSyncFeatureProbes(state.allowlistProbe);
+await runAsyncCapabilityRefinements(); // WebAuthn PRF, Summarizer, LanguageModel
+
+const gapReport = computeModelGapReport({
+  browserResults: { ...syncResults, ...asyncResults },
+  cutoffDate: "2024-06", // scores against 2024-06 .. 2026-06
+});
+// Highlights native browser features omitted at earlier training cutoffs</code></pre>
+        </div>
+      </div>
+      <details class="blueprint-details" open>
+        <summary>Core Plumbing Required Today (Browser + Edge / Protocol Contract)</summary>
+        <pre class="code-view blueprint-code" tabindex="0"><code>// src/worker.ts: GET /probe/allowlist issues strict Connection-Allowlist header
+return new Response(renderAllowlistProbeHtml(nonce), {
+  headers: {
+    "Connection-Allowlist": "(); report-to=gap-probe",
+    "Reporting-Endpoints": `gap-probe="${url.origin}/api/probe-noop"`,
+    "Content-Security-Policy": buildProbeCsp(nonce),
+  },
+});
+// #allowlist-probe-frame calls fetch("/api/probe-noop"), reads
+// ReportingObserver({ types: ["connection-allowlist"], buffered: true }),
+// and posts { type: "ALLOWLIST_PROBE_RESULT", enforced, reports } to parent.
+// runSyncFeatureProbes() evaluates 25 primitives via CSS.supports &amp; prototype checks.</code></pre>
+      </details>
+      <div class="blueprint-shifts">
+        <div class="blueprint-shift-card">
+          <span class="blueprint-shift-label">What disappears</span>
+          <p>Shipping redundant polyfills or scroll-handler positioning scripts emitted by static model weights when the target browser already provides the native API.</p>
+        </div>
+        <div class="blueprint-shift-card">
+          <span class="blueprint-shift-label">What becomes explicit</span>
+          <p>Synchronous runtime probes (<code>runSyncFeatureProbes()</code>), async availability APIs (<code>Summarizer.availability()</code>, <code>PublicKeyCredential.getClientCapabilities()</code>), and live <code>Connection-Allowlist</code> header enforcement checks.</p>
+        </div>
+        <div class="blueprint-shift-card">
+          <span class="blueprint-shift-label">Platform gaps remaining</span>
+          <p>Experimental capabilities such as <code>Connection-Allowlist</code> and built-in <code>LanguageModel</code> remain uneven across browser engines, requiring live verification harnesses rather than cutoff assumptions.</p>
+        </div>
+      </div>
+    </section>
+
     <section id="inspector-section" aria-label="Code comparison and wire inspector" class="inspector-section">
       <div class="inspector-head">
         <div>
