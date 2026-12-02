@@ -1,4 +1,5 @@
 import { summarizeCatalogForApi } from '../public/lib/feature-catalog.js';
+import { MODEL_GAP_DATASET } from '../public/lib/model-gap-data.js';
 
 const FRAME_ANCESTORS =
   "frame-ancestors 'self' https://aifoc.us https://*.aifoc.us http://localhost:* http://127.0.0.1:*";
@@ -7,8 +8,8 @@ export function buildDocumentCsp(): string {
   return [
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self'",
+    "font-src 'self'",
     "img-src 'self' data:",
     "connect-src 'self'",
     "frame-src 'self'",
@@ -18,24 +19,19 @@ export function buildDocumentCsp(): string {
   ].join('; ');
 }
 
-export function buildProbeCsp(nonce: string): string {
+export function buildProbeCsp(): string {
   return [
     "default-src 'none'",
-    `script-src 'nonce-${nonce}'`,
+    "script-src 'self'",
     "connect-src 'self'",
     "base-uri 'none'",
     FRAME_ANCESTORS
   ].join('; ');
 }
 
-export function generateNonce(): string {
-  const bytes = new Uint8Array(16);
-  crypto.getRandomValues(bytes);
-  let binary = '';
-  for (const b of bytes) {
-    binary += String.fromCharCode(b);
-  }
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+export function sanitizeRunId(raw: string | null): string {
+  const cleaned = String(raw || '0').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32);
+  return cleaned || '0';
 }
 
 export function parseUserAgentSummary(userAgent: string | null): {
@@ -76,128 +72,65 @@ export function parseUserAgentSummary(userAgent: string | null): {
   }
 
   let platform = 'Unknown';
-  if (raw.includes('Mac OS X') || raw.includes('Macintosh')) platform = 'macOS';
-  else if (raw.includes('Windows')) platform = 'Windows';
+  if (raw.includes('iPhone') || raw.includes('iPad')) platform = 'iOS';
   else if (raw.includes('Android')) platform = 'Android';
-  else if (raw.includes('iPhone') || raw.includes('iPad')) platform = 'iOS';
+  else if (raw.includes('Mac OS X') || raw.includes('Macintosh')) platform = 'macOS';
+  else if (raw.includes('Windows')) platform = 'Windows';
   else if (raw.includes('Linux')) platform = 'Linux';
 
   return { raw, family, majorVersion, platform };
 }
 
-function renderAllowlistProbeHtml(nonce: string): string {
+function renderProbeHtml(kind: 'allowlist' | 'control', runId: string): string {
+  const title =
+    kind === 'control' ? 'Connection-Allowlist Control Probe' : 'Connection-Allowlist Header Probe';
+  const statusText =
+    kind === 'control'
+      ? 'Running control fetch without Connection-Allowlist...'
+      : 'Probing Connection-Allowlist enforcement...';
+
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Connection-Allowlist Probe</title>
+  <title>${title}</title>
 </head>
-<body>
-  <pre id="probe-status">Probing Connection-Allowlist enforcement...</pre>
-  <script nonce="${nonce}">
-    (async () => {
-      const statusEl = document.getElementById('probe-status');
-      const reports = [];
-      let observer = null;
-
-      try {
-        if ('ReportingObserver' in window) {
-          observer = new ReportingObserver((entries) => {
-            for (const entry of entries) {
-              if (entry.type === 'connection-allowlist') {
-                reports.push({
-                  type: entry.type,
-                  url: entry.url,
-                  body: entry.body ? {
-                    url: entry.body.url ?? null,
-                    disposition: entry.body.disposition ?? null,
-                    connection: entry.body.connection ?? null
-                  } : null
-                });
-              }
-            }
-          }, { types: ['connection-allowlist'], buffered: true });
-          observer.observe();
-        }
-      } catch (_) {
-        // ReportingObserver unsupported or rejects connection-allowlist type
-      }
-
-      const emitResult = (payload) => {
-        if (statusEl) {
-          statusEl.textContent = JSON.stringify(payload, null, 2);
-        }
-        try {
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage(payload, window.location.origin);
-          }
-        } catch (_) {
-          // Ignore parent messaging restriction
-        }
-      };
-
-      const flushReports = async () => {
-        await new Promise((resolve) => setTimeout(resolve, 80));
-        try {
-          const taken = observer?.takeRecords?.() ?? [];
-          for (const entry of taken) {
-            if (entry.type === 'connection-allowlist') {
-              reports.push({
-                type: entry.type,
-                url: entry.url,
-                body: entry.body ? {
-                  url: entry.body.url ?? null,
-                  disposition: entry.body.disposition ?? null,
-                  connection: entry.body.connection ?? null
-                } : null
-              });
-            }
-          }
-        } catch (_) {
-          // Ignore takeRecords error
-        }
-      };
-
-      try {
-        const res = await fetch('/api/probe-noop', { cache: 'no-store' });
-        const body = await res.json().catch(() => null);
-        await flushReports();
-        emitResult({
-          type: 'ALLOWLIST_PROBE_RESULT',
-          enforced: false,
-          status: res.status,
-          reached: Boolean(body && body.reached),
-          reports,
-          detail: 'GET /api/probe-noop returned 200 OK; browser did not enforce Connection-Allowlist: ().',
-          timestamp: new Date().toISOString()
-        });
-      } catch (err) {
-        await flushReports();
-        const message = err && typeof err === 'object' && 'message' in err ? String(err.message) : String(err);
-        emitResult({
-          type: 'ALLOWLIST_PROBE_RESULT',
-          enforced: true,
-          status: 0,
-          reached: false,
-          error: message,
-          reports,
-          detail: reports.length > 0
-            ? 'Connection blocked before network egress and reported via ReportingObserver (connection-allowlist).'
-            : 'fetch(/api/probe-noop) rejected before network response under Connection-Allowlist: ().',
-          timestamp: new Date().toISOString()
-        });
-      }
-    })();
-  </script>
+<body data-probe-kind="${kind}" data-run-id="${runId}">
+  <pre id="probe-status">${statusText}</pre>
+  <script type="module" src="/lib/allowlist-probe.js"></script>
 </body>
 </html>`;
+}
+
+function methodNotAllowed(allowed: string): Response {
+  return new Response(JSON.stringify({ error: 'Method not allowed', allowed }), {
+    status: 405,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      Allow: allowed
+    }
+  });
 }
 
 export async function handleWorkerRequest(request: Request, env?: Partial<Env>): Promise<Response> {
   const url = new URL(request.url);
   const { pathname } = url;
+  const method = request.method;
 
-  if (pathname === '/api/catalog' && request.method === 'GET') {
+  if (pathname === '/api/catalog') {
+    if (method !== 'GET' && method !== 'HEAD') {
+      return methodNotAllowed('GET, HEAD');
+    }
+    const headers = {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff'
+    };
+    if (method === 'HEAD') {
+      return new Response(null, { status: 200, headers });
+    }
     const catalog = summarizeCatalogForApi();
     const userAgentSummary = parseUserAgentSummary(request.headers.get('user-agent'));
     return new Response(
@@ -208,42 +141,55 @@ export async function handleWorkerRequest(request: Request, env?: Partial<Env>):
           requestOrigin: url.origin,
           probeEndpoints: {
             allowlist: '/probe/allowlist',
-            noop: '/api/probe-noop'
+            control: '/probe/control',
+            noop: '/api/probe-noop',
+            dataset: '/api/model-gap-dataset'
           }
         },
         null,
         2
       ),
-      {
-        status: 200,
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-          'Cache-Control': 'no-store',
-          'X-Content-Type-Options': 'nosniff'
-        }
-      }
+      { status: 200, headers }
     );
   }
 
+  if (pathname === '/api/model-gap-dataset') {
+    if (method !== 'GET' && method !== 'HEAD') {
+      return methodNotAllowed('GET, HEAD');
+    }
+    const headers = {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-cache',
+      'X-Content-Type-Options': 'nosniff'
+    };
+    if (method === 'HEAD') {
+      return new Response(null, { status: 200, headers });
+    }
+    return new Response(JSON.stringify(MODEL_GAP_DATASET), { status: 200, headers });
+  }
+
   if (pathname === '/api/probe-noop') {
-    if (request.method === 'GET') {
+    if (method === 'GET' || method === 'HEAD') {
+      const headers = {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff'
+      };
+      if (method === 'HEAD') {
+        return new Response(null, { status: 200, headers });
+      }
       return new Response(
         JSON.stringify({
           reached: true,
-          note: 'Server reached; Connection-Allowlist: () was not enforced by the client runtime.',
+          kind: url.searchParams.get('kind') || 'direct',
+          runId: sanitizeRunId(url.searchParams.get('run')),
+          note: 'Server reached over same-origin fetch.',
           timestamp: new Date().toISOString()
         }),
-        {
-          status: 200,
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            'Cache-Control': 'no-store',
-            'X-Content-Type-Options': 'nosniff'
-          }
-        }
+        { status: 200, headers }
       );
     }
-    if (request.method === 'POST') {
+    if (method === 'POST') {
       return new Response(null, {
         status: 204,
         headers: {
@@ -252,28 +198,43 @@ export async function handleWorkerRequest(request: Request, env?: Partial<Env>):
         }
       });
     }
-    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
-      status: 405,
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        Allow: 'GET, POST'
-      }
-    });
+    return methodNotAllowed('GET, HEAD, POST');
   }
 
-  if (pathname === '/probe/allowlist' && request.method === 'GET') {
-    const nonce = generateNonce();
-    return new Response(renderAllowlistProbeHtml(nonce), {
-      status: 200,
-      headers: {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'no-store',
-        'Connection-Allowlist': '(); report-to=gap-probe',
-        'Reporting-Endpoints': `gap-probe="${url.origin}/api/probe-noop"`,
-        'Content-Security-Policy': buildProbeCsp(nonce),
-        'X-Content-Type-Options': 'nosniff'
-      }
-    });
+  if (pathname === '/probe/allowlist') {
+    if (method !== 'GET' && method !== 'HEAD') {
+      return methodNotAllowed('GET, HEAD');
+    }
+    const runId = sanitizeRunId(url.searchParams.get('run'));
+    const headers = {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Connection-Allowlist': '(); report-to=gap-probe',
+      'Reporting-Endpoints': `gap-probe="${url.origin}/api/probe-noop"`,
+      'Content-Security-Policy': buildProbeCsp(),
+      'X-Content-Type-Options': 'nosniff'
+    };
+    if (method === 'HEAD') {
+      return new Response(null, { status: 200, headers });
+    }
+    return new Response(renderProbeHtml('allowlist', runId), { status: 200, headers });
+  }
+
+  if (pathname === '/probe/control') {
+    if (method !== 'GET' && method !== 'HEAD') {
+      return methodNotAllowed('GET, HEAD');
+    }
+    const runId = sanitizeRunId(url.searchParams.get('run'));
+    const headers = {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Content-Security-Policy': buildProbeCsp(),
+      'X-Content-Type-Options': 'nosniff'
+    };
+    if (method === 'HEAD') {
+      return new Response(null, { status: 200, headers });
+    }
+    return new Response(renderProbeHtml('control', runId), { status: 200, headers });
   }
 
   if (pathname.startsWith('/api/') || pathname.startsWith('/probe/')) {

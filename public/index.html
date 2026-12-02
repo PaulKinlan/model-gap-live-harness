@@ -4,9 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Model Gap Live Harness — Runtime Capability vs. Training Cutoff</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -17,7 +14,7 @@
       <nav aria-label="Breadcrumb and references" class="breadcrumb-nav">
         <a href="https://aifoc.us/please-mind-the-model-gap/" class="crumb-link">aifoc.us / please-mind-the-model-gap</a>
         <span aria-hidden="true" class="crumb-sep">·</span>
-        <a href="https://aifoc.us/stats/" class="crumb-link">aifoc.us / stats</a>
+        <a href="https://aifoc.us/model-gap.html" class="crumb-link">aifoc.us / model-gap timeline</a>
       </nav>
       <div class="top-links">
         <a href="https://webstatus.dev" class="ext-link" target="_blank" rel="noopener noreferrer">webstatus.dev</a>
@@ -29,10 +26,10 @@
 
   <main id="main-content" tabindex="-1" class="page-shell">
     <section class="hero">
-      <p class="eyebrow">Live Web Platform Telemetry · 25 Native Capability Probes</p>
+      <p class="eyebrow">Live Web Platform Telemetry · 25 Native Capability Probes + Published Cutoffs</p>
       <h1>Model Gap Live Harness</h1>
       <p class="lede">
-        Measure how many Web Platform APIs active in <strong>this browser runtime</strong> fall after a language model's training cutoff—and compare the legacy JavaScript workarounds emitted from stale weights against the native primitives already supported here.
+        Measure how many Web Platform APIs active in <strong>this browser runtime</strong> shipped after a language model's published training cutoff—and lint pasted generated code against deprecated shapes and active native replacements.
       </p>
     </section>
 
@@ -40,92 +37,73 @@
       <div class="why-callout-grid">
         <div class="why-callout-item">
           <span class="why-label">Hypothesis</span>
-          <p>Evaluating generated UI patterns against live runtime checks exposes how far static training cutoffs (<code>2024-06</code>–<code>2026-06</code>) lag shipped native APIs such as <code>commandfor</code>, CSS anchor positioning, and <code>Connection-Allowlist</code>.</p>
+          <p>Evaluating browser runtime probes and generated code against published model cutoffs (<code>model-gap.json</code>) exposes how far static training snapshots lag shipped APIs such as <code>commandfor</code>, CSS anchor positioning, and <code>Connection-Allowlist</code>.</p>
         </div>
         <div class="why-callout-item">
           <span class="why-label">Confirm Signal</span>
-          <p>The 25-API browser probe flags multiple native features active in this session that older training cutoffs omit in favor of verbose JavaScript workarounds.</p>
+          <p>The 25-API browser probe and anti-pattern linter flag multiple native features active in this session that older training cutoffs omit or emit deprecated namespaces for.</p>
         </div>
         <div class="why-callout-item">
           <span class="why-label">Falsify Signal</span>
-          <p>Newly shipped primitives lack cross-engine Baseline coverage (Firefox/Safari), forcing polyfills regardless of training cutoff. Watch the Baseline vs. non-Baseline breakdown in the KPIs below.</p>
+          <p>Newly shipped primitives lack cross-engine Baseline coverage (Firefox/Safari), forcing fallbacks regardless of cutoff. Watch the typed Baseline vs. non-Baseline breakdown in the KPIs below.</p>
         </div>
       </div>
     </section>
 
     <nav class="lab-jump-bar" aria-label="Quick section navigation">
       <a class="jump-pill jump-pill-demo" href="#live-demo">&#9654; Live Probe &amp; Matrix</a>
+      <a class="jump-pill jump-pill-neutral" href="#linter-section">&#9888; Stale-Code Linter</a>
       <a class="jump-pill jump-pill-neutral" href="#inspector-section">&#8644; Stale vs. Native Diff</a>
       <a class="jump-pill jump-pill-code" href="#developer-code">&lt;/&gt; How This Is Set Up</a>
     </nav>
 
     <div id="live-demo" class="live-demo-anchor" tabindex="-1"></div>
 
-    <section aria-label="Architecture pipeline" class="diagram-panel">
-      <div class="diagram-header">
-        <span class="diagram-kicker">Runtime Pipeline</span>
+    <div class="embed-status-strip">
+      <span id="live-verdict-summary" class="verdict-summary">Probing this browser runtime...</span>
+      <div class="embed-status-actions">
         <span id="runtime-ua-chip" class="ua-chip">Inspecting runtime...</span>
+        <a href="/" target="_blank" rel="noopener noreferrer" class="embed-popout-link">Open full screen &#8599;</a>
       </div>
-      <svg class="arch-svg" viewBox="0 0 920 156" role="img" aria-labelledby="arch-title arch-desc">
-        <title id="arch-title">Model Gap Live Harness Runtime Architecture</title>
-        <desc id="arch-desc">Four-stage pipeline: Live browser feature probes and /probe/allowlist iframe test feed a 25-API capability vector, which is evaluated against the selected model cutoff date to flag Model Gaps and show stale versus native code diffs.</desc>
-        <defs>
-          <marker id="arrow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#57534e" />
-          </marker>
-        </defs>
-
-        <rect x="12" y="20" width="204" height="112" rx="8" fill="#faf8f4" stroke="#cfc8b8" stroke-width="1.5" />
-        <text x="26" y="45" font-family="JetBrains Mono, monospace" font-size="11" fill="#1d4ed8" font-weight="600">01 · RUNTIME PROBES</text>
-        <text x="26" y="69" font-family="Inter, sans-serif" font-size="13" fill="#161614" font-weight="600">Live Browser Checks</text>
-        <text x="26" y="90" font-family="Inter, sans-serif" font-size="11.5" fill="#57534e">CSS.supports · prototypes</text>
-        <text x="26" y="108" font-family="Inter, sans-serif" font-size="11.5" fill="#57534e">GET /probe/allowlist iframe</text>
-
-        <line x1="218" y1="76" x2="246" y2="76" stroke="#57534e" stroke-width="1.5" marker-end="url(#arrow-head)" />
-
-        <rect x="250" y="20" width="194" height="112" rx="8" fill="#faf8f4" stroke="#cfc8b8" stroke-width="1.5" />
-        <text x="264" y="45" font-family="JetBrains Mono, monospace" font-size="11" fill="#1d4ed8" font-weight="600">02 · CAPABILITY VECTOR</text>
-        <text x="264" y="69" font-family="Inter, sans-serif" font-size="13" fill="#161614" font-weight="600">25 Web Platform APIs</text>
-        <text x="264" y="90" font-family="Inter, sans-serif" font-size="11.5" fill="#57534e">HTML / CSS · Agent / Security</text>
-        <text x="264" y="108" font-family="Inter, sans-serif" font-size="11.5" fill="#57534e">WebGPU · WebNN · Built-in AI</text>
-
-        <line x1="446" y1="76" x2="474" y2="76" stroke="#57534e" stroke-width="1.5" marker-end="url(#arrow-head)" />
-
-        <rect x="478" y="20" width="200" height="112" rx="8" fill="#faf8f4" stroke="#cfc8b8" stroke-width="1.5" />
-        <text x="492" y="45" font-family="JetBrains Mono, monospace" font-size="11" fill="#1d4ed8" font-weight="600">03 · CUTOFF MATRIX</text>
-        <text x="492" y="69" font-family="Inter, sans-serif" font-size="13" fill="#161614" font-weight="600">Compare vs Cutoff</text>
-        <text x="492" y="90" font-family="Inter, sans-serif" font-size="11.5" fill="#57534e">2024-06 · 2025-03</text>
-        <text x="492" y="108" font-family="Inter, sans-serif" font-size="11.5" fill="#57534e">2025-11 · 2026-06</text>
-
-        <line x1="680" y1="76" x2="708" y2="76" stroke="#57534e" stroke-width="1.5" marker-end="url(#arrow-head)" />
-
-        <rect x="712" y="20" width="196" height="112" rx="8" fill="#18181b" stroke="#18181b" stroke-width="1.5" />
-        <text x="726" y="45" font-family="JetBrains Mono, monospace" font-size="11" fill="#93c5fd" font-weight="600">04 · OUTPUT DIFF</text>
-        <text x="726" y="69" font-family="Inter, sans-serif" font-size="13" fill="#f4f4f5" font-weight="600">Flagged Blind Spots</text>
-        <text x="726" y="90" font-family="Inter, sans-serif" font-size="11.5" fill="#d4d4d8">Stale Model Pattern vs.</text>
-        <text x="726" y="108" font-family="Inter, sans-serif" font-size="11.5" fill="#d4d4d8">Native Platform API + JSON</text>
-      </svg>
-    </section>
+    </div>
 
     <section aria-label="Quick actions" class="try-bar">
       <div class="try-bar-label">
         <span class="try-title">3 Things To Try</span>
-        <span class="try-sub">Preset comparisons against this browser session</span>
+        <span class="try-sub">Interactive checks against this live browser session</span>
       </div>
       <div class="try-actions">
-        <button type="button" id="try-2024-btn" class="action-btn action-primary">
-          1. Compare 2024-06 Cutoff vs. This Browser
+        <button type="button" id="try-commandfor-btn" class="action-btn action-primary" commandfor="native-command-dialog" command="show-modal">
+          1. Test Live &lt;button commandfor&gt; &lt;dialog&gt;
         </button>
-        <button type="button" id="try-2026-btn" class="action-btn">
-          2. Slide Ahead to 2026-06 Cutoff
+        <button type="button" id="try-model-toggle-btn" class="action-btn">
+          2. Toggle DeepSeek V3 (2024-07) vs. Claude 5.5 (2026-06)
         </button>
-        <button type="button" id="try-inspect-btn" class="action-btn">
-          3. Inspect a Blind Spot Diff
+        <button type="button" id="try-lint-btn" class="action-btn">
+          3. Lint Stale Code &amp; Inspect Byte/Token Delta
         </button>
       </div>
     </section>
 
-    <section aria-label="Summary metrics" class="kpi-grid" aria-live="polite">
+    <dialog id="native-command-dialog" class="native-test-dialog" closedby="any" aria-labelledby="native-dialog-title">
+      <div class="native-dialog-head">
+        <span class="badge badge-covered" id="native-dialog-badge">Live Native Primitive</span>
+        <h2 id="native-dialog-title">Declarative <code>commandfor</code> + <code>&lt;dialog closedby="any"&gt;</code></h2>
+      </div>
+      <p id="native-dialog-status" class="native-dialog-status">
+        Inspecting whether this dialog opened via native HTML Invoker Commands or JavaScript fallback...
+      </p>
+      <p class="native-dialog-note">
+        Notice the trigger markup: <code>&lt;button commandfor="native-command-dialog" command="show-modal"&gt;</code> paired with <code>&lt;dialog closedby="any"&gt;</code>. Click outside the dialog backdrop or press Escape to test native light-dismiss.
+      </p>
+      <div class="native-dialog-actions">
+        <button type="button" id="native-dialog-close-btn" class="action-btn action-primary" commandfor="native-command-dialog" command="close">
+          Close via command="close"
+        </button>
+      </div>
+    </dialog>
+
+    <section aria-label="Summary metrics" class="kpi-grid">
       <article class="kpi-card">
         <p class="kpi-label">Natively Available Here</p>
         <p id="kpi-available" class="kpi-value">—</p>
@@ -137,28 +115,34 @@
         <p id="kpi-gaps-sub" class="kpi-sub">Supported here, post-cutoff</p>
       </article>
       <article class="kpi-card">
-        <p class="kpi-label">Gap Percentage</p>
+        <p class="kpi-label">Gap Percentage &amp; Chrome Delta</p>
         <p id="kpi-gap-pct" class="kpi-value">—</p>
         <p id="kpi-gap-pct-sub" class="kpi-sub">Share of supported APIs missed</p>
       </article>
       <article class="kpi-card">
-        <p class="kpi-label">Connection-Allowlist Header Probe</p>
+        <p class="kpi-label">Connection-Allowlist vs. Control</p>
         <p id="kpi-allowlist" class="kpi-value kpi-small">Probing...</p>
-        <p id="kpi-allowlist-sub" class="kpi-sub">Testing GET /probe/allowlist</p>
+        <p id="kpi-allowlist-sub" class="kpi-sub">Comparing /probe/allowlist vs /probe/control</p>
       </article>
     </section>
 
     <section aria-label="Filters and controls" class="controls-panel">
       <div class="control-row">
         <div class="control-block">
-          <span class="control-label" id="cutoff-group-label">Model Training Cutoff</span>
+          <span class="control-label" id="cutoff-group-label">Preset Cutoff Snapshot</span>
           <div id="cutoff-tabs" class="segmented-group" role="group" aria-labelledby="cutoff-group-label">
             <button type="button" class="seg-btn" data-cutoff="2024-06" aria-pressed="true">2024-06</button>
             <button type="button" class="seg-btn" data-cutoff="2025-03" aria-pressed="false">2025-03</button>
             <button type="button" class="seg-btn" data-cutoff="2025-11" aria-pressed="false">2025-11</button>
             <button type="button" class="seg-btn" data-cutoff="2026-06" aria-pressed="false">2026-06</button>
           </div>
-          <p id="cutoff-summary" class="control-hint"></p>
+        </div>
+
+        <div class="control-block control-block-model">
+          <label for="published-model-select" class="control-label">Published Model Cutoff (aifoc.us/model-gap.json)</label>
+          <select id="published-model-select" class="model-select">
+            <option value="">Custom preset cutoff (2024-06 .. 2026-06)</option>
+          </select>
         </div>
 
         <div class="control-block">
@@ -172,14 +156,16 @@
         </div>
       </div>
 
+      <p id="cutoff-summary" class="control-hint"></p>
+
       <div class="control-row control-row-actions">
         <div class="search-wrap">
           <label for="feature-search" class="control-label">Filter Capabilities</label>
-          <input id="feature-search" type="search" placeholder="Search by API, header, selector, or ship date..." autocomplete="off">
+          <input id="feature-search" type="search" placeholder="Search by API, header, selector, Chrome milestone, or ship date..." autocomplete="off">
         </div>
         <div class="toolbar-buttons">
           <button type="button" id="reprobe-btn" class="action-btn">
-            Run Re-Probe + Allowlist Header Test
+            Run Re-Probe + Allowlist vs. Control
           </button>
           <button type="button" id="export-btn" class="action-btn">
             Export JSON Report
@@ -188,6 +174,36 @@
       </div>
 
       <div id="category-breakdown" class="breakdown-strip" aria-label="Per-category breakdown"></div>
+    </section>
+
+    <section id="linter-section" aria-label="Stale-code anti-pattern linter" class="linter-section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow-dark">Static + Live Runtime Cross-Check</p>
+          <h2>Pasteable Stale-Code Anti-Pattern Linter</h2>
+          <p class="section-sub">Paste LLM-generated JS, HTML, CSS, or Speculation Rules to flag deprecated/hallucinated APIs (<code>window.ai.*</code>, <code>systemPrompt</code>, <code>requestAdapterInfo()</code>, <code>inset-area</code>, legacy Speculation Rules) and workarounds replaceable in this browser.</p>
+        </div>
+        <div class="linter-sample-row" role="group" aria-label="Load stale code sample">
+          <button type="button" class="seg-btn sample-btn" data-sample="prompt-webgpu">Prompt API + WebGPU</button>
+          <button type="button" class="seg-btn sample-btn" data-sample="ui-boilerplate">UI Boilerplate</button>
+          <button type="button" class="seg-btn sample-btn" data-sample="speculation-egress">Speculation + Egress</button>
+          <button type="button" class="seg-btn" id="linter-clear-btn">Clear</button>
+        </div>
+      </div>
+
+      <div class="linter-grid">
+        <div class="linter-input-wrap">
+          <label for="linter-textarea" class="control-label">Generated Code Snippet</label>
+          <textarea id="linter-textarea" class="linter-textarea" rows="10" spellcheck="false" placeholder="Paste generated JavaScript, HTML, or CSS here..."></textarea>
+        </div>
+        <div class="linter-output-wrap">
+          <div class="linter-summary-bar">
+            <span id="linter-summary-text" class="linter-summary-text">Paste code or pick a sample to inspect anti-patterns.</span>
+            <span id="linter-savings-pill" class="badge badge-missing">0 findings</span>
+          </div>
+          <div id="linter-findings-list" class="linter-findings-list"></div>
+        </div>
+      </div>
     </section>
 
     <section aria-label="Capability probe matrix" class="matrix-section">
@@ -252,25 +268,107 @@
 
       <div class="wire-accordions">
         <details name="wire" open class="wire-panel">
-          <summary>HTTP Wire &amp; Live Connection-Allowlist Probe Telemetry</summary>
+          <summary>HTTP Wire &amp; Paired Connection-Allowlist vs. Control Probe Telemetry</summary>
           <pre class="code-view wire-pre" tabindex="0"><code id="wire-log-view" data-lang="wire"></code></pre>
         </details>
-        <details name="wire" class="wire-panel">
+        <details id="json-preview-details" name="wire" class="wire-panel">
           <summary>Active Capability Vector &amp; Gap Report JSON Snapshot</summary>
           <pre class="code-view wire-pre" tabindex="0"><code id="json-preview-view" data-lang="json"></code></pre>
         </details>
       </div>
     </section>
 
+    <figure class="diagram-card" aria-labelledby="arch-title">
+      <div class="arch-head">
+        <span class="arch-kicker">Architecture</span>
+        <span id="arch-title" class="arch-heading">Runtime probing, paired allowlist verification &amp; cutoff gap scoring</span>
+      </div>
+
+      <div class="arch-origin-zone">
+        <div class="arch-zone-label">Inside Browser Origin · Live Probes + Published Model Cutoffs (model-gap.json)</div>
+        <div class="arch-flow">
+          <section class="arch-node arch-node-client" aria-label="Runtime probes">
+            <span class="arch-node-tag">01 · Runtime Probes</span>
+            <h3 class="arch-node-title">Live Browser Checks</h3>
+            <code class="arch-code-pill">CSS.supports · prototypes · async APIs</code>
+            <ul class="arch-bullets">
+              <li>Async availability flips for <code>PublicKeyCredential</code> PRF, <code>Summarizer</code>, <code>LanguageModel</code>, and WebGPU adapters</li>
+              <li>Paired iframes compare <code>/probe/allowlist</code> against <code>/probe/control</code></li>
+            </ul>
+          </section>
+
+          <div class="arch-connector" aria-hidden="true">
+            <span class="arch-edge-label">25 APIs</span>
+            <svg class="arch-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none">
+              <path d="M12 4v14m0 0-5-5m5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <section class="arch-node arch-node-broker" aria-label="Cutoff evaluation engine">
+            <span class="arch-node-tag">02 · Cutoff Matrix &amp; Linter</span>
+            <h3 class="arch-node-title">Real Cutoff Dataset <code class="arch-inline-file">model-gap-data.js</code></h3>
+            <ol class="arch-steps">
+              <li>Compare each primitive's typed Baseline or Chrome ship date against published model cutoffs</li>
+              <li>Count post-cutoff Chrome stable milestones (M124–M157) from <code>model-gap.json</code></li>
+              <li>Lint pasted code for deprecated shapes (<code>window.ai.*</code>, <code>systemPrompt</code>, <code>inset-area</code>)</li>
+            </ol>
+            <p class="arch-footnote">Deprecated <code>window.ai.*</code> namespaces are flagged as stale rather than counted as native support.</p>
+          </section>
+
+          <div class="arch-connector" aria-hidden="true">
+            <span class="arch-edge-label">Report</span>
+            <svg class="arch-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none">
+              <path d="M12 4v14m0 0-5-5m5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <div class="arch-outcomes" aria-label="Harness outputs">
+            <section class="arch-node arch-node-allow" aria-label="Covered or native output">
+              <span class="arch-status arch-status-allow">NATIVE READY</span>
+              <h3 class="arch-node-title">Stale vs. Native Diff &amp; JSON</h3>
+              <code class="arch-code-pill arch-code-allow">model-gap-report-&lt;cutoff&gt;.json</code>
+              <div class="arch-chip-row" aria-label="Output telemetry fields">
+                <span class="arch-chip">baselineGapCount</span>
+                <span class="arch-chip">chromeReleaseDelta</span>
+                <span class="arch-chip">linterFindings</span>
+              </div>
+            </section>
+
+            <section class="arch-node arch-node-deny" aria-label="Model blind spots">
+              <span class="arch-status arch-status-deny">BLIND SPOT</span>
+              <h3 class="arch-node-title">Post-Cutoff Native APIs</h3>
+              <code class="arch-code-pill arch-code-deny">available === true &amp;&amp; date &gt; cutoff</code>
+              <p class="arch-note">Separates cross-engine Baseline gaps from single-engine features that still need progressive fallbacks.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <section class="arch-worker-bar" aria-label="Cloudflare Edge Worker">
+        <div class="arch-worker-head">
+          <h3 class="arch-worker-title">Cloudflare Edge Worker <code class="arch-inline-file">src/worker.ts</code></h3>
+          <span class="arch-worker-badge">Network Edge</span>
+        </div>
+        <p class="arch-worker-desc">
+          Serves strict-CSP static assets, <code>/api/catalog</code>, <code>/api/model-gap-dataset</code>, <code>/probe/allowlist</code> (with <code>Connection-Allowlist: (); report-to=gap-probe</code>), and control iframe <code>/probe/control</code> (without the header) against <code>/api/probe-noop</code>.
+        </p>
+      </section>
+
+      <figcaption>
+        All capability checks run live inside this browser tab. Pairing <code>/probe/allowlist</code> with <code>/probe/control</code> prevents offline or content-blocker false positives.
+      </figcaption>
+    </figure>
+
     <section id="developer-code" class="dev-blueprint" aria-label="How this harness is set up">
       <div class="blueprint-header">
         <span class="blueprint-eyebrow">How This Is Set Up</span>
-        <h2>Runtime Probing Instead of Cutoff Assumptions</h2>
-        <p class="blueprint-intro">Non-mutating synchronous DOM/CSS checks, asynchronous availability queries, and a same-origin iframe carrying <code>Connection-Allowlist: (); report-to=gap-probe</code> feed a single scored capability vector.</p>
+        <h2>Runtime Probing &amp; Real Cutoff Verification</h2>
+        <p class="blueprint-intro">Non-mutating synchronous DOM/CSS checks, async availability queries that flip capability status, paired <code>/probe/allowlist</code> vs. <code>/probe/control</code> iframes, and the bundled <code>model-gap.json</code> dataset feed a single scored capability vector.</p>
         <div class="blueprint-files" aria-label="Implementation source files">
           <span class="blueprint-files-label">Source files:</span>
           <a class="blueprint-file-link" href="https://github.com/PaulKinlan/model-gap-live-harness/blob/main/public/index.html" target="_blank" rel="noopener noreferrer">public/index.html</a>
           <a class="blueprint-file-link" href="https://github.com/PaulKinlan/model-gap-live-harness/blob/main/public/lib/feature-catalog.js" target="_blank" rel="noopener noreferrer">public/lib/feature-catalog.js</a>
+          <a class="blueprint-file-link" href="https://github.com/PaulKinlan/model-gap-live-harness/blob/main/public/lib/stale-code-linter.js" target="_blank" rel="noopener noreferrer">public/lib/stale-code-linter.js</a>
           <a class="blueprint-file-link" href="https://github.com/PaulKinlan/model-gap-live-harness/blob/main/public/app.js" target="_blank" rel="noopener noreferrer">public/app.js</a>
           <a class="blueprint-file-link" href="https://github.com/PaulKinlan/model-gap-live-harness/blob/main/src/worker.ts" target="_blank" rel="noopener noreferrer">src/worker.ts</a>
         </div>
@@ -278,92 +376,46 @@
       <div class="blueprint-compare">
         <div class="blueprint-col">
           <span class="blueprint-col-label blueprint-label-today">Stale cutoff output (the friction)</span>
-          <pre class="code-view blueprint-code" tabindex="0"><code data-lang="js">// Output generated from a 2024-06 training snapshot:
-// Adds scroll-listener positioning instead of CSS Anchor Positioning
-import { computePosition } from "@floating-ui/dom";
-
-window.addEventListener("scroll", () =&gt; {
-  computePosition(anchorBtn, popoverEl, { placement: "bottom-start" })
-    .then(({ x, y }) =&gt; {
-      popoverEl.dataset.coords = `${x},${y}`;
-    });
+          <pre class="code-view blueprint-code" tabindex="0"><code data-lang="js">// Output generated from a pre-2026 training snapshot:
+// Emits deprecated window.ai.* &amp; systemPrompt options
+const session = await window.ai.languageModel.create({
+  systemPrompt: "Summarize this document"
 });
-// Never checks whether native anchor-name or commandfor exist</code></pre>
+// Uses removed GPUAdapter.requestAdapterInfo()
+const info = await adapter.requestAdapterInfo();
+// Never checks whether native primitives exist here</code></pre>
         </div>
         <div class="blueprint-col">
           <span class="blueprint-col-label blueprint-label-future">Live runtime harness (this app)</span>
-          <pre class="code-view blueprint-code" tabindex="0"><code data-lang="js">// Live probe + cutoff gap scoring (public/lib/feature-catalog.js)
+          <pre class="code-view blueprint-code" tabindex="0"><code data-lang="js">// Live probe + real cutoff dataset + anti-pattern linter
 const syncResults = runSyncFeatureProbes(state.allowlistProbe);
-await runAsyncCapabilityRefinements(); // WebAuthn PRF, Summarizer, LanguageModel
+await runAsyncCapabilityRefinements(); // flips available on unavailable/false
 
 const gapReport = computeModelGapReport({
-  browserResults: { ...syncResults, ...asyncResults },
-  cutoffDate: "2024-06", // scores against 2024-06 .. 2026-06
+  browserResults: buildCurrentBrowserResults(),
+  cutoffDate: "2025-07-31", // e.g. Claude Sonnet 4.5 from model-gap.json
 });
-// Flags native browser features omitted by earlier training snapshots</code></pre>
+const lintReport = lintStaleWebCode(pastedCode, browserResults);</code></pre>
         </div>
       </div>
-      <details class="blueprint-details blueprint-setup" open>
-        <summary>Page Setup: Catalog Schema, Browser Detectors &amp; Edge Handler</summary>
-        <p class="blueprint-setup-note">Cutoff buttons and hidden probe iframe in <code>public/index.html</code>, catalog schema in <code>public/lib/feature-catalog.js</code>, async capability probes in <code>public/app.js</code>, and the <code>/probe/allowlist</code> handler in <code>src/worker.ts</code>.</p>
-        <pre class="code-view blueprint-code" tabindex="0"><code data-lang="js">&lt;!-- 1. Page HTML Setup (public/index.html) --&gt;
-&lt;div id="cutoff-tabs" class="segmented-group" role="group"&gt;
-  &lt;button type="button" class="seg-btn" data-cutoff="2024-06" aria-pressed="true"&gt;2024-06&lt;/button&gt;
-  &lt;button type="button" class="seg-btn" data-cutoff="2026-06" aria-pressed="false"&gt;2026-06&lt;/button&gt;
-&lt;/div&gt;
-&lt;tbody id="matrix-tbody"&gt;&lt;/tbody&gt;
-&lt;iframe id="allowlist-probe-frame" title="Connection-Allowlist Live Header Probe" class="probe-frame"&gt;&lt;/iframe&gt;
-&lt;script type="module" src="/app.js"&gt;&lt;/script&gt;
-
-// 2. Concrete CUTOFF_DATES &amp; FEATURE_CATALOG Entry Schema (public/lib/feature-catalog.js)
-export const CUTOFF_DATES = ['2024-06', '2025-03', '2025-11', '2026-06'];
-export const FEATURE_CATALOG = [
-  {
-    id: 'invoker-commands',
-    name: 'Invoker Commands (commandfor / command)',
-    category: 'HTML / CSS',
-    baselineOrShipDate: 'Chrome 135 (Apr 2025) · Baseline 2025-12',
-    probeSummary: "'commandForElement' in HTMLButtonElement.prototype",
-    mdnUrl: 'https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API',
-    cutoffSupport: { '2024-06': false, '2025-03': false, '2025-11': true, '2026-06': true },
-    gapConsequence: 'Models trained before mid-2025 emit manual querySelector click listeners and aria-expanded bookkeeping instead of declarative HTML attributes.',
-    staleModelPattern: "btn.addEventListener('click', () =&gt; { dialog.showModal(); });",
-    nativePattern: '&lt;button commandfor="confirm-dialog" command="show-modal"&gt;Open Confirmation&lt;/button&gt;'
-  }
-]; // 25 primitives scored via runSyncFeatureProbes() + computeModelGapReport()
-
-// 3. Live Async Detectors &amp; /probe/allowlist Edge Handler (public/app.js + src/worker.ts)
-const caps = await PublicKeyCredential.getClientCapabilities();
-const sumAvail = await window.Summarizer.availability({ type: 'key-points', format: 'plain-text', length: 'medium' });
-const lmAvail = await window.LanguageModel.availability();
-document.getElementById('allowlist-probe-frame').src = `/probe/allowlist?run=${runId}&amp;t=${Date.now()}`;
-window.addEventListener('message', (event) =&gt; {
-  if (event.origin === window.location.origin &amp;&amp; event.data?.type === 'ALLOWLIST_PROBE_RESULT') renderAll();
-});</code></pre>
-      </details>
-      <details class="blueprint-details">
-        <summary>Edge Protocol Contract: /probe/allowlist &amp; ReportingObserver</summary>
-        <pre class="code-view blueprint-code" tabindex="0"><code data-lang="js">// src/worker.ts: GET /probe/allowlist issues strict Connection-Allowlist header
-return new Response(renderAllowlistProbeHtml(nonce), {
-  headers: {
-    "Connection-Allowlist": "(); report-to=gap-probe",
-    "Reporting-Endpoints": `gap-probe="${url.origin}/api/probe-noop"`,
-    "Content-Security-Policy": buildProbeCsp(nonce),
-  },
-});
-// #allowlist-probe-frame calls fetch("/api/probe-noop"), reads
-// ReportingObserver({ types: ["connection-allowlist"], buffered: true }),
-// and posts { type: "ALLOWLIST_PROBE_RESULT", enforced, reports } to parent.
-// runSyncFeatureProbes() evaluates 25 primitives via CSS.supports &amp; prototype checks.</code></pre>
+      <details class="blueprint-details blueprint-setup">
+        <summary>Edge Protocol Contract: Paired /probe/allowlist &amp; /probe/control</summary>
+        <p class="blueprint-setup-note">Both iframes execute <code>/lib/allowlist-probe.js</code> (zero inline scripts) and post results back with matching <code>runId</code>. Enforcement is only confirmed when <code>/probe/control</code> reaches <code>/api/probe-noop</code> (HTTP 200) while <code>/probe/allowlist</code> is blocked.</p>
+        <pre class="code-view blueprint-code" tabindex="0"><code data-lang="js">// src/worker.ts: GET /probe/allowlist vs GET /probe/control
+// /probe/allowlist sends:
+//   Connection-Allowlist: (); report-to=gap-probe
+//   Reporting-Endpoints: gap-probe="${origin}/api/probe-noop"
+// /probe/control omits Connection-Allowlist so offline/blocker failures
+// cannot produce a false ENFORCED verdict.</code></pre>
       </details>
       <div class="blueprint-shifts">
         <div class="blueprint-shift-card">
           <span class="blueprint-shift-label">What disappears</span>
-          <p>Shipping redundant polyfills or scroll-handler positioning scripts emitted from stale training weights when the target browser already provides the native API.</p>
+          <p>Shipping redundant polyfills, removed WebGPU/CSS-anchor syntax, or deprecated <code>window.ai.*</code> calls emitted from stale training weights.</p>
         </div>
         <div class="blueprint-shift-card">
           <span class="blueprint-shift-label">What becomes explicit</span>
-          <p>Synchronous runtime probes (<code>runSyncFeatureProbes()</code>), async availability APIs (<code>Summarizer.availability()</code>, <code>PublicKeyCredential.getClientCapabilities()</code>), and live <code>Connection-Allowlist</code> enforcement checks.</p>
+          <p>Exact date-derived cutoff comparisons against published model cards, async availability flips, and control-verified <code>Connection-Allowlist</code> enforcement.</p>
         </div>
         <div class="blueprint-shift-card">
           <span class="blueprint-shift-label">Platform gaps remaining</span>
@@ -374,12 +426,13 @@ return new Response(renderAllowlistProbeHtml(nonce), {
 
     <div class="probe-frame-host" aria-hidden="true">
       <iframe id="allowlist-probe-frame" title="Connection-Allowlist Live Header Probe" class="probe-frame"></iframe>
+      <iframe id="control-probe-frame" title="Connection-Allowlist Control Probe" class="probe-frame"></iframe>
     </div>
   </main>
 
   <footer class="site-footer">
     <p>
-      Built for <a href="https://aifoc.us/please-mind-the-model-gap/">Please Mind the Model Gap</a> · Feature data cross-referenced with <a href="https://webstatus.dev">webstatus.dev</a> and <a href="https://chromestatus.com/feature/5175745573945344">ChromeStatus 5175745573945344</a>.
+      Built for <a href="https://aifoc.us/please-mind-the-model-gap/">Please Mind the Model Gap</a> · Dataset synchronized with <a href="https://aifoc.us/model-gap.json">aifoc.us/model-gap.json</a>, <a href="https://webstatus.dev" target="_blank" rel="noopener noreferrer">webstatus.dev</a>, and <a href="https://chromestatus.com/feature/5175745573945344" target="_blank" rel="noopener noreferrer">ChromeStatus 5175745573945344</a>.
     </p>
   </footer>
 
