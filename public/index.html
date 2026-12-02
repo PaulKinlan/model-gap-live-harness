@@ -12,9 +12,9 @@
   <header class="top-bar">
     <div class="top-bar-inner">
       <nav aria-label="Breadcrumb and references" class="breadcrumb-nav">
-        <a href="https://aifoc.us/please-mind-the-model-gap/" class="crumb-link">aifoc.us / please-mind-the-model-gap</a>
+        <a href="https://aifoc.us/please-mind-the-model-gap/" class="crumb-link" target="_blank" rel="noopener noreferrer">aifoc.us / please-mind-the-model-gap</a>
         <span aria-hidden="true" class="crumb-sep">·</span>
-        <a href="https://aifoc.us/model-gap.html" class="crumb-link">aifoc.us / model-gap timeline</a>
+        <a href="https://aifoc.us/model-gap.html" class="crumb-link" target="_blank" rel="noopener noreferrer">aifoc.us / model-gap timeline</a>
       </nav>
       <div class="top-links">
         <a href="https://webstatus.dev" class="ext-link" target="_blank" rel="noopener noreferrer">webstatus.dev</a>
@@ -26,26 +26,26 @@
 
   <main id="main-content" tabindex="-1" class="page-shell">
     <section class="hero">
-      <p class="eyebrow">Live Web Platform Telemetry · 25 Native Capability Probes + Published Cutoffs</p>
+      <p class="eyebrow">Live Web Platform Probe · 25 Native Browser Features vs. Model Training Cutoffs</p>
       <h1>Model Gap Live Harness</h1>
       <p class="lede">
-        Measure how many Web Platform APIs active in <strong>this browser runtime</strong> shipped after a language model's published training cutoff—and lint pasted generated code against deprecated shapes and active native replacements.
+        Language models are trained on frozen snapshots of web documentation and code. This workbench probes 25 native browser features running in <strong>your current tab</strong>—from <a href="https://web.dev/baseline" target="_blank" rel="noopener noreferrer">Baseline web features</a> to draft headers—compares them against published model training cutoffs, and flags outdated APIs in pasted code.
       </p>
     </section>
 
-    <section class="why-callout" aria-label="Problem statement and falsifiable hypothesis">
+    <section class="why-callout" aria-label="Why this matters, what this opens up, and how the tests work">
       <div class="why-callout-grid">
         <div class="why-callout-item">
-          <span class="why-label">Hypothesis</span>
-          <p>Evaluating browser runtime probes and generated code against published model cutoffs (<code>model-gap.json</code>) exposes how far static training snapshots lag shipped APIs such as <code>commandfor</code>, CSS anchor positioning, and <code>Connection-Allowlist</code>.</p>
+          <span class="why-label">Why this matters</span>
+          <p>When browsers ship native HTML, CSS, and security features after a model's training cutoff—such as <a href="https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API" target="_blank" rel="noopener noreferrer"><code>commandfor</code></a>, <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning" target="_blank" rel="noopener noreferrer">CSS anchor positioning</a>, or <a href="https://chromestatus.com/feature/5175745573945344" target="_blank" rel="noopener noreferrer"><code>Connection-Allowlist</code></a>—generated code still emits heavy JavaScript polyfills or removed draft APIs.</p>
         </div>
         <div class="why-callout-item">
-          <span class="why-label">Confirm Signal</span>
-          <p>The 25-API browser probe and anti-pattern linter flag multiple native features active in this session that older training cutoffs omit or emit deprecated namespaces for.</p>
+          <span class="why-label">What this opens up</span>
+          <p>Catching stale LLM training data directly against live browser support. Teams can quantify post-cutoff blind spots per model, lint generated snippets for deprecated shapes before shipping, and export JSON capability vectors for coding-agent context packs.</p>
         </div>
         <div class="why-callout-item">
-          <span class="why-label">Falsify Signal</span>
-          <p>Newly shipped primitives lack cross-engine Baseline coverage (Firefox/Safari), forcing fallbacks regardless of cutoff. Watch the typed Baseline vs. non-Baseline breakdown in the KPIs below.</p>
+          <span class="why-label">How the tests work</span>
+          <p>The page runs 25 non-destructive checks in this browser (synchronous DOM/CSS probes, async availability calls, a live <code>&lt;button commandfor&gt;</code> dialog, and paired <code>/probe/allowlist</code> vs. <code>/probe/control</code> iframes), compares ship dates against bundled <code>model-gap.json</code> cutoffs, and separates cross-engine Baseline gaps from single-engine APIs.</p>
         </div>
       </div>
     </section>
@@ -70,17 +70,17 @@
     <section aria-label="Quick actions" class="try-bar">
       <div class="try-bar-label">
         <span class="try-title">3 Things To Try</span>
-        <span class="try-sub">Interactive checks against this live browser session</span>
+        <span class="try-sub">Run live checks in this browser tab to see where static training cutoffs fall behind</span>
       </div>
       <div class="try-actions">
         <button type="button" id="try-commandfor-btn" class="action-btn action-primary" commandfor="native-command-dialog" command="show-modal">
-          1. Test Live &lt;button commandfor&gt; &lt;dialog&gt;
+          1. Open Native HTML Dialog (commandfor, Zero JS)
         </button>
         <button type="button" id="try-model-toggle-btn" class="action-btn">
-          2. Toggle DeepSeek V3 (2024-07) vs. Claude 5.5 (2026-06)
+          2. Compare Older (2024-07) vs. Newer (2026-06) Model Cutoff
         </button>
         <button type="button" id="try-lint-btn" class="action-btn">
-          3. Lint Stale Code &amp; Inspect Byte/Token Delta
+          3. Lint Stale Generated Code Against This Browser
         </button>
       </div>
     </section>
@@ -179,9 +179,9 @@
     <section id="linter-section" aria-label="Stale-code anti-pattern linter" class="linter-section">
       <div class="section-head">
         <div>
-          <p class="eyebrow-dark">Static + Live Runtime Cross-Check</p>
-          <h2>Pasteable Stale-Code Anti-Pattern Linter</h2>
-          <p class="section-sub">Paste LLM-generated JS, HTML, CSS, or Speculation Rules to flag deprecated/hallucinated APIs (<code>window.ai.*</code>, <code>systemPrompt</code>, <code>requestAdapterInfo()</code>, <code>inset-area</code>, legacy Speculation Rules) and workarounds replaceable in this browser.</p>
+          <p class="eyebrow-dark">Static Pattern + Live Browser Cross-Check</p>
+          <h2>Pasteable Stale-Code Linter</h2>
+          <p class="section-sub">Paste AI-generated JavaScript, HTML, CSS, or Speculation Rules to catch removed draft APIs (<code>window.ai.*</code>, <code>systemPrompt</code>, <code>requestAdapterInfo()</code>, <code>inset-area</code>) and legacy workarounds your browser can replace natively.</p>
         </div>
         <div class="linter-sample-row" role="group" aria-label="Load stale code sample">
           <button type="button" class="seg-btn sample-btn" data-sample="prompt-webgpu">Prompt API + WebGPU</button>
@@ -280,20 +280,20 @@
 
     <figure class="diagram-card" aria-labelledby="arch-title">
       <div class="arch-head">
-        <span class="arch-kicker">Architecture</span>
-        <span id="arch-title" class="arch-heading">Runtime probing, paired allowlist verification &amp; cutoff gap scoring</span>
+        <span class="arch-kicker">How It Fits Together</span>
+        <span id="arch-title" class="arch-heading">Live browser checks compared against published model training cutoffs</span>
       </div>
 
       <div class="arch-origin-zone">
-        <div class="arch-zone-label">Inside Browser Origin · Live Probes + Published Model Cutoffs (model-gap.json)</div>
+        <div class="arch-zone-label">Inside Your Browser · 25 Live Feature Probes + Cutoff Dates (model-gap.json)</div>
         <div class="arch-flow">
           <section class="arch-node arch-node-client" aria-label="Runtime probes">
-            <span class="arch-node-tag">01 · Runtime Probes</span>
-            <h3 class="arch-node-title">Live Browser Checks</h3>
+            <span class="arch-node-tag">01 · Probe This Browser</span>
+            <h3 class="arch-node-title">Live Capability Checks</h3>
             <code class="arch-code-pill">CSS.supports · prototypes · async APIs</code>
             <ul class="arch-bullets">
-              <li>Async availability flips for <code>PublicKeyCredential</code> PRF, <code>Summarizer</code>, <code>LanguageModel</code>, and WebGPU adapters</li>
-              <li>Paired iframes compare <code>/probe/allowlist</code> against <code>/probe/control</code></li>
+              <li>Checks 25 native APIs, refining async features like WebAuthn PRF, built-in AI, and WebGPU adapters</li>
+              <li>Pairs <code>/probe/allowlist</code> against <code>/probe/control</code> iframes to verify header enforcement</li>
             </ul>
           </section>
 
@@ -305,14 +305,14 @@
           </div>
 
           <section class="arch-node arch-node-broker" aria-label="Cutoff evaluation engine">
-            <span class="arch-node-tag">02 · Cutoff Matrix &amp; Linter</span>
-            <h3 class="arch-node-title">Real Cutoff Dataset <code class="arch-inline-file">model-gap-data.js</code></h3>
+            <span class="arch-node-tag">02 · Compare Cutoff Dates</span>
+            <h3 class="arch-node-title">Cutoff Scoring &amp; Linter <code class="arch-inline-file">model-gap-data.js</code></h3>
             <ol class="arch-steps">
-              <li>Compare each primitive's typed Baseline or Chrome ship date against published model cutoffs</li>
-              <li>Count post-cutoff Chrome stable milestones (M124–M157) from <code>model-gap.json</code></li>
-              <li>Lint pasted code for deprecated shapes (<code>window.ai.*</code>, <code>systemPrompt</code>, <code>inset-area</code>)</li>
+              <li>Compare each feature's Baseline or ship date against the selected model cutoff</li>
+              <li>Count Chrome stable releases shipped after that cutoff (M124–M157)</li>
+              <li>Flag deprecated patterns (<code>window.ai.*</code>, <code>systemPrompt</code>, <code>inset-area</code>) in pasted code</li>
             </ol>
-            <p class="arch-footnote">Deprecated <code>window.ai.*</code> namespaces are flagged as stale rather than counted as native support.</p>
+            <p class="arch-footnote">Removed <code>window.ai.*</code> namespaces are flagged as stale rather than counted as current native support.</p>
           </section>
 
           <div class="arch-connector" aria-hidden="true">
@@ -325,7 +325,7 @@
           <div class="arch-outcomes" aria-label="Harness outputs">
             <section class="arch-node arch-node-allow" aria-label="Covered or native output">
               <span class="arch-status arch-status-allow">NATIVE READY</span>
-              <h3 class="arch-node-title">Stale vs. Native Diff &amp; JSON</h3>
+              <h3 class="arch-node-title">Side-by-Side Diff &amp; JSON</h3>
               <code class="arch-code-pill arch-code-allow">model-gap-report-&lt;cutoff&gt;.json</code>
               <div class="arch-chip-row" aria-label="Output telemetry fields">
                 <span class="arch-chip">baselineGapCount</span>
@@ -338,7 +338,7 @@
               <span class="arch-status arch-status-deny">BLIND SPOT</span>
               <h3 class="arch-node-title">Post-Cutoff Native APIs</h3>
               <code class="arch-code-pill arch-code-deny">available === true &amp;&amp; date &gt; cutoff</code>
-              <p class="arch-note">Separates cross-engine Baseline gaps from single-engine features that still need progressive fallbacks.</p>
+              <p class="arch-note">Splits cross-engine Baseline features from single-engine APIs that still need fallbacks.</p>
             </section>
           </div>
         </div>
@@ -424,6 +424,24 @@ const lintReport = lintStaleWebCode(pastedCode, browserResults);</code></pre>
       </div>
     </section>
 
+    <details class="glossary-panel">
+      <summary>Key terms &amp; further reading</summary>
+      <dl class="glossary-list">
+        <dt><a href="https://web.dev/baseline" target="_blank" rel="noopener noreferrer">Baseline web features</a></dt>
+        <dd>Web Platform features supported across Chrome, Edge, Firefox, and Safari, classified as Newly Available or Widely Available.</dd>
+        <dt><a href="https://aifoc.us/please-mind-the-model-gap/" target="_blank" rel="noopener noreferrer">Training cutoff</a></dt>
+        <dd>The latest date covered by a language model's pretraining data; browser features shipped after that date are absent from base model weights.</dd>
+        <dt><a href="https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API" target="_blank" rel="noopener noreferrer">Invoker Commands (<code>commandfor</code>)</a></dt>
+        <dd>HTML attributes on <code>&lt;button&gt;</code> that open or close a target <code>&lt;dialog&gt;</code> or popover without custom JavaScript event handlers.</dd>
+        <dt><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning" target="_blank" rel="noopener noreferrer">CSS Anchor Positioning</a></dt>
+        <dd>Native CSS properties that tether tooltips and menus to another element without scroll listeners or positioning libraries.</dd>
+        <dt><a href="https://chromestatus.com/feature/5175745573945344" target="_blank" rel="noopener noreferrer"><code>Connection-Allowlist</code> header</a></dt>
+        <dd>An HTTP response header restricting which network origins a document can connect to at the browser engine layer.</dd>
+        <dt><a href="https://developer.mozilla.org/en-US/docs/Glossary/Progressive_Enhancement" target="_blank" rel="noopener noreferrer">Progressive fallback</a></dt>
+        <dd>Designing pages so a feature works in all browsers while using newer native primitives when feature detection confirms support.</dd>
+      </dl>
+    </details>
+
     <div class="probe-frame-host" aria-hidden="true">
       <iframe id="allowlist-probe-frame" title="Connection-Allowlist Live Header Probe" class="probe-frame"></iframe>
       <iframe id="control-probe-frame" title="Connection-Allowlist Control Probe" class="probe-frame"></iframe>
@@ -432,7 +450,7 @@ const lintReport = lintStaleWebCode(pastedCode, browserResults);</code></pre>
 
   <footer class="site-footer">
     <p>
-      Built for <a href="https://aifoc.us/please-mind-the-model-gap/">Please Mind the Model Gap</a> · Dataset synchronized with <a href="https://aifoc.us/model-gap.json">aifoc.us/model-gap.json</a>, <a href="https://webstatus.dev" target="_blank" rel="noopener noreferrer">webstatus.dev</a>, and <a href="https://chromestatus.com/feature/5175745573945344" target="_blank" rel="noopener noreferrer">ChromeStatus 5175745573945344</a>.
+      Built for <a href="https://aifoc.us/please-mind-the-model-gap/" target="_blank" rel="noopener noreferrer">Please Mind the Model Gap</a> · Dataset synchronized with <a href="https://aifoc.us/model-gap.json" target="_blank" rel="noopener noreferrer">aifoc.us/model-gap.json</a>, <a href="https://webstatus.dev" target="_blank" rel="noopener noreferrer">webstatus.dev</a>, and <a href="https://chromestatus.com/feature/5175745573945344" target="_blank" rel="noopener noreferrer">ChromeStatus 5175745573945344</a>.
     </p>
   </footer>
 

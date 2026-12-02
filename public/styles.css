@@ -1763,6 +1763,50 @@ h2 {
   padding-block-start: 1rem;
 }
 
+.glossary-panel {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.1rem;
+}
+
+.glossary-panel > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: var(--ink);
+  list-style-position: inside;
+}
+
+.glossary-panel[open] > summary {
+  margin-block-end: 0.85rem;
+  padding-block-end: 0.6rem;
+  border-block-end: 1px solid var(--hairline);
+}
+
+.glossary-list {
+  margin: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.glossary-list dt {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
+.glossary-list dt a {
+  color: var(--accent);
+}
+
+.glossary-list dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
 /* Consolidated responsive breakpoints */
 @media (max-width: 860px) {
   .top-bar-inner {
